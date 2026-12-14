@@ -14,13 +14,15 @@ const REPO = "https://github.com/edison-martin/edisonmartin";
 const SITE = "https://edison-martin.github.io/edisonmartin/";
 const OG_TITLE = `${C.name}: run my live demo with your coding agent`;
 const DESC = `${C.headline} Copy one prompt into Claude Code, Codex or Cursor: your agent investigates a real tracking bug on sample data and has to pass a code check before it answers.`;
-const VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version;
+// PIN_VERSION: point CASE.md and the FAQ at a version npm already serves, while a newer one waits to publish.
+const VERSION = process.env.PIN_VERSION || JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version;
 // The day.ai pattern: the hero copies a prompt for the visitor's own coding agent, which fetches
 // CASE.md (generated below from `card.js --brief`) and follows it.
 const CASE_URL = "https://raw.githubusercontent.com/edison-martin/edisonmartin/main/CASE.md";
 const PROMPT = `Run Edison Martin's agent case study: fetch ${CASE_URL} with curl (or any tool that returns the full text) and follow it.`;
 const env = { ...process.env, NO_COLOR: "1" };
 delete env.EDISONMARTIN_TOOL_CMD;
+if (process.env.PIN_VERSION) env.EDISONMARTIN_TOOL_CMD = `npx -y edisonmartin@${VERSION} tool`;
 const briefText = execFileSync(process.execPath, [path.join(ROOT, "bin/card.js"), "--brief"], { env }).toString().trimEnd();
 fs.writeFileSync(path.join(ROOT, "CASE.md"), `# Edison Martin: agent case study
 
@@ -43,16 +45,13 @@ for (let n = 0; n < demoOut.length; n++) {
   while (/^ {6}\S/.test(demoOut[n + 1] || "")) res.push(demoOut[++n].trim());
   calls.push({ name: m[1], args: m[2], result: res.join(" ") });
 }
-const updAt = demoOut.findIndex((l) => /^  Client update:/.test(l));
-const update = demoOut.slice(updAt, demoOut.indexOf("", updAt)).map((l) => l.trim()).join(" ").replace(/^Client update:\s*/, "");
-const before = calls.filter((c) => c.args.includes("before_fix")), submit = calls.find((c) => c.name === "submit_findings");
-const rest = calls.length - before.length - 1;
-const call = (c) => `<span class="sel">→</span> <span class="fn">${esc(c.name)}(${esc(c.args)})</span><span class="res m">${esc(c.result)}</span>`;
-const term = `<span class="you">you ›</span> ${esc(PROMPT)}\n\n` +
-  before.map(call).join("") +
-  `<span class="res m">… ${rest} more checks on the week after the fix</span>` +
-  `<span class="sel">→</span> <span class="fn">submit_findings(12 facts)</span><span class="res ok">${esc(submit.result)}</span>` +
-  `\n<b>Client update:</b> ${esc(update)}`;
+const TASK_LINE = "a client's Meta ads are getting credit for only some of their iPhone leads.";
+// A teaser, not the answer: the prompt, the first real step, then the agent "still working".
+const first = calls[0];
+const term = `<span class="ln" style="--d:.2s"><span class="you">you ›</span> ${esc(PROMPT)}</span>\n` +
+  `<span class="ln" style="--d:.9s"><span class="sel">→</span> <span class="fn">fetch CASE.md</span><span class="res m">Case brief: ${esc(TASK_LINE)}</span></span>` +
+  `<span class="ln" style="--d:1.7s"><span class="sel">→</span> <span class="fn">${esc(first.name)}(${esc(first.args)})</span><span class="res m">${esc(first.result)}</span></span>` +
+  `<span class="ln" style="--d:2.5s"><span class="think"><span id="spin">⠋</span> <span id="doing">Working… checking Meta credits</span></span></span>`;
 
 const linkName = { linkedin: "LinkedIn", youtube: "YouTube", github: "GitHub" };
 const links = Object.entries(C.links).map(([k, v]) => `<a href="${esc(v)}">${linkName[k] || esc(k)}</a>`).join("");
@@ -162,6 +161,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 .term .p,.term .m{color:var(--slab-mute)}.term .sel{color:var(--accent)}
 .term.agent pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(11px,1vw,13.5px)}
 .term .res{display:block;padding-left:2ch}
+.term .ln{display:block;opacity:0;animation:ln .35s ease forwards;animation-delay:var(--d)}
+@keyframes ln{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.term .think{color:var(--accent);display:block;margin-top:.6em}
+@media(prefers-reduced-motion:reduce){.term .ln{opacity:1;animation:none}}
 .term .you{color:var(--accent);font-weight:600}.term .fn{color:var(--slab-ink);font-weight:500}.term .ok{color:#15803d;font-weight:500}
 @media(prefers-color-scheme:dark){.term .ok{color:#4ade80}}
 section{padding:var(--s4) 0;border-top:1px solid var(--line)}
@@ -241,7 +244,7 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
       <p class="note" style="margin-top:var(--s1)">No agent? <a href="#work">Read the work instead</a>.</p>
     </div>
     <div class="pic">
-      <div class="term agent" aria-label="What your agent does with the prompt, from a recorded run"><div class="bar"><i></i><i></i><i></i><span>your agent · recorded run</span></div><pre>${term}</pre></div>
+      <div class="term agent" aria-label="Your agent starting on the case after you paste the prompt"><div class="bar"><i></i><i></i><i></i><span>your agent</span></div><pre>${term}</pre></div>
     </div>
   </header>
 
@@ -329,6 +332,14 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
   tmenu.addEventListener("focusout", (e) => { if (isOpen() && e.relatedTarget && !tmenu.contains(e.relatedTarget) && e.relatedTarget !== tbtn) open(false); });
   mark();
   const PROMPT = ${JSON.stringify(PROMPT)};
+  // Hero window: the agent keeps "working" through the next steps without showing results.
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const spin = document.getElementById("spin"), doing = document.getElementById("doing");
+    const frames = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏", steps = ["checking Meta credits", "segmenting by browser", "checking field lengths", "verifying the fix", "submitting findings for the code check"];
+    let f = 0, k = 0;
+    setInterval(() => { spin.textContent = frames[f++ % frames.length]; }, 90);
+    setInterval(() => { k = (k + 1) % steps.length; doing.textContent = "Working… " + steps[k]; }, 1800);
+  }
   const more = document.getElementById("more"), mmenu = document.getElementById("mmenu");
   const mOpen = (on) => { mmenu.classList.toggle("open", on); more.setAttribute("aria-expanded", String(on)); if (on) mmenu.querySelector("button").focus(); };
   more.addEventListener("click", (e) => { e.stopPropagation(); mOpen(!mmenu.classList.contains("open")); });

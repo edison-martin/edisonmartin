@@ -77,6 +77,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 .term .p,.term .m{color:var(--slab-mute)}.term .sel{color:var(--accent)}
 .term.agent pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(11px,1vw,13.5px)}
 .term .res{display:block;padding-left:2ch}
+.term .ln{display:block;opacity:0;animation:ln .35s ease forwards;animation-delay:var(--d)}
+@keyframes ln{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.term .think{color:var(--accent);display:block;margin-top:.6em}
+@media(prefers-reduced-motion:reduce){.term .ln{opacity:1;animation:none}}
 .term .you{color:var(--accent);font-weight:600}.term .fn{color:var(--slab-ink);font-weight:500}.term .ok{color:#15803d;font-weight:500}
 @media(prefers-color-scheme:dark){.term .ok{color:#4ade80}}
 section{padding:var(--s4) 0;border-top:1px solid var(--line)}
@@ -156,10 +160,8 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
       <p class="note" style="margin-top:var(--s1)">No agent? <a href="#work">Read the work instead</a>.</p>
     </div>
     <div class="pic">
-      <div class="term agent" aria-label="What your agent does with the prompt, from a recorded run"><div class="bar"><i></i><i></i><i></i><span>your agent · recorded run</span></div><pre><span class="you">you ›</span> Run Edison Martin's agent case study: fetch https://raw.githubusercontent.com/edison-martin/edisonmartin/main/CASE.md with curl (or any tool that returns the full text) and follow it.
-
-<span class="sel">→</span> <span class="fn">query_crm(period: &quot;before_fix&quot;)</span><span class="res m">12 leads, 3 with a click label</span><span class="sel">→</span> <span class="fn">query_meta_credits(period: &quot;before_fix&quot;)</span><span class="res m">3 credited, 9 missing a click label, 0 past the 7-day window</span><span class="sel">→</span> <span class="fn">segment_by_browser(period: &quot;before_fix&quot;)</span><span class="res m">Safari: 3 of 3 labeled, 3 credited  ·  Facebook in-app: 0 of 9 labeled, 0 credited</span><span class="sel">→</span> <span class="fn">check_field_lengths(period: &quot;before_fix&quot;)</span><span class="res m">Lead.browser_info holds 255, longest value 271, 9 cut off</span><span class="res m">… 3 more checks on the week after the fix</span><span class="sel">→</span> <span class="fn">submit_findings(12 facts)</span><span class="res ok">verified by code: all 12 facts match the data</span>
-<b>Client update:</b> People who tapped your Facebook ads on iPhone and filled out the form inside the Facebook app lost the tracking tag that links them to the ad. Because of that, Meta was only credited for 3 of 12 iPhone leads. We fixed the tracking and a related storage problem. The week after the fix, Meta was credited for 11 of 11 eligible leads (11 of 12 overall). The remaining lead came in 9 days after the ad click, and Meta only accepts leads within 7 days.</pre></div>
+      <div class="term agent" aria-label="Your agent starting on the case after you paste the prompt"><div class="bar"><i></i><i></i><i></i><span>your agent</span></div><pre><span class="ln" style="--d:.2s"><span class="you">you ›</span> Run Edison Martin's agent case study: fetch https://raw.githubusercontent.com/edison-martin/edisonmartin/main/CASE.md with curl (or any tool that returns the full text) and follow it.</span>
+<span class="ln" style="--d:.9s"><span class="sel">→</span> <span class="fn">fetch CASE.md</span><span class="res m">Case brief: a client's Meta ads are getting credit for only some of their iPhone leads.</span></span><span class="ln" style="--d:1.7s"><span class="sel">→</span> <span class="fn">query_crm(period: &quot;before_fix&quot;)</span><span class="res m">12 leads, 3 with a click label</span></span><span class="ln" style="--d:2.5s"><span class="think"><span id="spin">⠋</span> <span id="doing">Working… checking Meta credits</span></span></span></pre></div>
     </div>
   </header>
 
@@ -271,6 +273,14 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
   tmenu.addEventListener("focusout", (e) => { if (isOpen() && e.relatedTarget && !tmenu.contains(e.relatedTarget) && e.relatedTarget !== tbtn) open(false); });
   mark();
   const PROMPT = "Run Edison Martin's agent case study: fetch https://raw.githubusercontent.com/edison-martin/edisonmartin/main/CASE.md with curl (or any tool that returns the full text) and follow it.";
+  // Hero window: the agent keeps "working" through the next steps without showing results.
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const spin = document.getElementById("spin"), doing = document.getElementById("doing");
+    const frames = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏", steps = ["checking Meta credits", "segmenting by browser", "checking field lengths", "verifying the fix", "submitting findings for the code check"];
+    let f = 0, k = 0;
+    setInterval(() => { spin.textContent = frames[f++ % frames.length]; }, 90);
+    setInterval(() => { k = (k + 1) % steps.length; doing.textContent = "Working… " + steps[k]; }, 1800);
+  }
   const more = document.getElementById("more"), mmenu = document.getElementById("mmenu");
   const mOpen = (on) => { mmenu.classList.toggle("open", on); more.setAttribute("aria-expanded", String(on)); if (on) mmenu.querySelector("button").focus(); };
   more.addEventListener("click", (e) => { e.stopPropagation(); mOpen(!mmenu.classList.contains("open")); });
