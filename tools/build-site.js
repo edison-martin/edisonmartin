@@ -118,8 +118,6 @@ h1{font-size:clamp(56px,8.4vw,120px);line-height:.92;letter-spacing:-.045em;font
 #cprompt{flex:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;background:none;color:var(--ink);height:auto;min-height:48px;padding:6px var(--s1);text-align:left;font:600 17px var(--sans)}
 #cprompt:hover{background:var(--line)}
 #cprompt .agents{font:400 13px var(--sans);color:var(--mute)}
-.alt code{font-size:15px}
-#copy{height:32px;padding:0 10px;font-size:13px;margin-left:6px;vertical-align:middle}
 #more{background:none;color:var(--ink);border:1px solid var(--line);padding:0 12px;font-weight:400}
 #more:hover,#more[aria-expanded=true]{border-color:var(--ink)}
 #mmenu{top:calc(100% + 6px);width:260px}
@@ -206,9 +204,8 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
       <p class="lede">${esc(C.headline)}</p>
       <p class="offer">Have your Claude run one of my cases.</p>
       <div class="cmd ask"><button id="cprompt" type="button"><span id="cplabel">Copy prompt for your Claude</span><span class="agents">Claude Code · Codex · Cursor</span></button><button id="more" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="mmenu" aria-label="More ways to start">▾</button>
-        <div class="menu" id="mmenu" role="menu" aria-label="More ways to start"><p>Open it in</p><button type="button" role="menuitem" data-a="cc">Claude Code</button><button type="button" role="menuitem" data-a="codex">Codex</button><button type="button" role="menuitem" data-a="cursor">Cursor</button><button type="button" role="menuitem" data-a="gh">View on GitHub</button></div></div>
-      <p class="note alt" style="margin-top:var(--s1)">Or in your terminal: <code id="cmd">${CMD}</code><button id="copy" type="button">Copy</button></p>
-      <p class="note" style="margin-top:4px">No agent or terminal? <a href="#work">Read the work instead</a>.</p>
+        <div class="menu" id="mmenu" role="menu" aria-label="More ways to start"><p>Open it in</p><button type="button" role="menuitem" data-a="cc">Claude Code</button><button type="button" role="menuitem" data-a="codex">Codex</button><button type="button" role="menuitem" data-a="cursor">Cursor</button><p>Or</p><button type="button" role="menuitem" data-a="npx" id="npxitem">Copy terminal command</button><button type="button" role="menuitem" data-a="gh">View on GitHub</button></div></div>
+      <p class="note" style="margin-top:var(--s1)">No agent? <a href="#work">Read the work instead</a>.</p>
     </div>
     <div class="pic">
       <div class="term" aria-label="Terminal running ${CMD}"><div class="bar"><i></i><i></i><i></i><span>zsh</span></div><pre>${term}</pre></div>
@@ -315,6 +312,12 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
     };
     if (go[b.dataset.a]) location.href = go[b.dataset.a];
     if (b.dataset.a === "gh") window.open(${JSON.stringify(REPO)}, "_blank", "noopener");
+    if (b.dataset.a === "npx") {
+      try { await navigator.clipboard.writeText(${JSON.stringify(CMD)}); b.textContent = "Copied: ${CMD}"; }
+      catch { b.textContent = "Run: ${CMD}"; }
+      setTimeout(() => { b.textContent = "Copy terminal command"; }, 2000);
+      return;
+    }
     mOpen(false);
   });
   const cp = document.getElementById("cprompt"), cpl = document.getElementById("cplabel");
@@ -322,13 +325,6 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
     try { await navigator.clipboard.writeText(PROMPT); cpl.textContent = "Copied: paste it into your agent"; }
     catch { cpl.textContent = "Couldn't copy: see CASE.md on GitHub"; }
     setTimeout(() => { cpl.textContent = "Copy prompt for your Claude"; }, 2200);
-  });
-  const btn = document.getElementById("copy");
-  btn.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(${JSON.stringify(CMD)}); btn.textContent = "Copied"; }
-    catch { const r = document.createRange(); r.selectNodeContents(document.getElementById("cmd"));
-            const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Press ⌘C"; }
-    setTimeout(() => { btn.textContent = "Copy"; }, 1800);
   });
 }
 </script>
