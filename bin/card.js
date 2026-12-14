@@ -121,6 +121,49 @@ const TOOLS = [
   input_schema: { type: "object", properties: { period: PERIOD }, required: ["period"], additionalProperties: false },
 }));
 
+// submit_findings: the agent must finish by submitting its facts. Code checks each one against the
+// sample data and sends wrong ones back, so a wrong number can't reach the client update.
+const FACTS = {
+  cause_browser: ["string", "Browser whose leads were missing the click label before the fix", "segment_by_browser"],
+  before_credited: ["integer", "Leads Meta credited before the fix", "query_meta_credits"],
+  before_total: ["integer", "Total iPhone leads before the fix", "query_crm"],
+  cut_field: ["string", "CRM field that was cutting off values before the fix", "check_field_lengths"],
+  cut_field_limit: ["integer", "That field's character limit before the fix", "check_field_lengths"],
+  cut_longest_value: ["integer", "Longest value the site tried to save in it", "check_field_lengths"],
+  cut_values: ["integer", "How many values were cut off before the fix", "check_field_lengths"],
+  after_credited: ["integer", "Leads Meta credited after the fix", "query_meta_credits"],
+  after_eligible: ["integer", "Leads after the fix whose click was within Meta's window", "query_crm"],
+  after_total: ["integer", "Total iPhone leads after the fix", "query_crm"],
+  excluded_lead_id: ["integer", "The lead still not credited after the fix", "query_meta_credits"],
+  excluded_status: ["string", "That lead's status, exactly as query_meta_credits words it", "query_meta_credits"],
+};
+TOOLS.push({
+  name: "submit_findings", strict: true,
+  description: "Submit your findings when the investigation is done. Code checks every fact against the data and returns verified: true, or the facts that don't match and which tool to re-check.",
+  input_schema: {
+    type: "object", additionalProperties: false, required: Object.keys(FACTS),
+    properties: Object.fromEntries(Object.entries(FACTS).map(([k, [type, description]]) => [k, { type, description }])),
+  },
+});
+function truth() {
+  const before = sampleLeads("before_fix"), after = sampleLeads("after_fix");
+  const ok = (l) => metaStatus(l) === "credited", missed = after.find((l) => !ok(l));
+  return {
+    cause_browser: before.find((l) => !l.click_label).browser,
+    before_credited: count(before, ok), before_total: before.length,
+    cut_field: "Lead.browser_info", cut_field_limit: 255, cut_longest_value: Math.max(...before.map((l) => l.user_agent_length)),
+    cut_values: count(before, (l) => l.user_agent_length > 255),
+    after_credited: count(after, ok), after_eligible: count(after, (l) => l.days_since_click <= META_WINDOW_DAYS), after_total: after.length,
+    excluded_lead_id: missed.lead_id, excluded_status: metaStatus(missed),
+  };
+}
+const norm = (v) => String(v).trim().toLowerCase().replace(/^lead\./, "").replace(/[."']+$/, "");
+function checkFindings(input) {
+  const t = truth(), wrong = Object.keys(FACTS).filter((k) => norm(input?.[k]) !== norm(t[k]))
+    .map((k) => ({ fact: k, you_sent: input?.[k] ?? null, recheck_with: FACTS[k][2] }));
+  return wrong.length ? { verified: false, wrong } : { verified: true, facts_checked: Object.keys(FACTS).length };
+}
+
 const RUN_TOOL = {
   query_crm: (p) => ({ period: p, rows: sampleLeads(p).map(({ user_agent_length, ...r }) => r) }),
   query_meta_credits: (p) => {
@@ -145,6 +188,7 @@ const RUN_TOOL = {
   },
 };
 function runTool(name, input) {
+  if (name === "submit_findings") return checkFindings(input);
   if (!RUN_TOOL[name]) throw new Error(`unknown tool ${name}`);
   if (!input || !["before_fix", "after_fix"].includes(input.period)) throw new Error("period must be before_fix or after_fix");
   return RUN_TOOL[name](input.period);
@@ -155,22 +199,24 @@ const SUMMARY = {
   query_meta_credits: (r) => `${r.totals.credited} credited, ${r.totals.no_click_label} missing a click label, ${r.totals.outside_window} past the ${META_WINDOW_DAYS}-day window`,
   segment_by_browser: (r) => r.groups.map((g) => `${g.browser}: ${g.with_click_label} of ${g.leads} labeled, ${g.credited_by_meta} credited`).join("  ·  "),
   check_field_lengths: (r) => r.fields.filter((f) => f.values_cut_off).map((f) => `${f.field} holds ${f.max_length}, longest value ${f.longest_value}, ${f.values_cut_off} cut off`).join("; ") || "no values cut off",
+  submit_findings: (r) => r.verified ? green(`verified by code: all ${r.facts_checked} facts match the data`)
+    : orange(`sent back: ${r.wrong.map((w) => w.fact).join(", ")} ${r.wrong.length > 1 ? "don't" : "doesn't"} match the data`),
 };
 
 const TASK = "A client's Meta ads are getting credit for only some of their iPhone leads. Find out why, check for related data problems, and verify the fix.";
-const SYSTEM = `You are a data integration engineer's agent, investigating a lead-tracking problem for a client. The data is a built-in sample.
-Facts you can rely on:
+const RULES = `Facts you can rely on:
 - Meta can only credit a lead if the CRM sends Meta the lead's click label, and only within ${META_WINDOW_DAYS} days of the ad click.
 - The engineer has already shipped a fix in Google Tag Manager that keeps the click label through the Facebook app's in-app browser, and widened the CRM's browser_info field to 1,000 characters. Data from the week after the fix is available as period "after_fix".
 - About 57% of this site's Meta and OpenAI leads are iPhone.
 How to work:
 - Investigate before_fix first: reproduce the problem, segment it, find the root cause, and check field lengths for related data loss. Then verify with after_fix.
 - Call independent tools in parallel. Before each batch of tool calls, write one short sentence on what you are checking.
-- Use only numbers that appear in tool results, and describe each lead's status in the words query_meta_credits uses. A lead past the ${META_WINDOW_DAYS}-day window was never sent to Meta; don't say Meta received or rejected it.
-- Use only numbers that appear in tool results. Count a lead as eligible only if its click was within ${META_WINDOW_DAYS} days, and report the verified result as "X of Y eligible" plus the overall count.
+- Use only numbers that appear in tool results. Describe each lead's status in the words query_meta_credits uses: a lead past the ${META_WINDOW_DAYS}-day window was never sent to Meta, so don't say Meta received or rejected it. Count a lead as eligible only if its click was within ${META_WINDOW_DAYS} days.
+- When the investigation is done, call submit_findings with your facts. Code checks each one against the data. If it returns verified: false, re-check with the tools it names and submit again. Don't write the final answer until it returns verified: true.
 Finish with two parts, plain text with no markdown headings or bold:
-Findings: 3 or 4 short bullets starting with "- ".
-Client update: one paragraph under 80 words a non-technical client can read, saying what was wrong, what was fixed, the verified result, and why the one remaining lead can't count.`;
+Findings: 3 or 4 short bullets starting with "- ", using only the verified facts.
+Client update: one paragraph under 80 words a non-technical client can read, saying what was wrong, what was fixed, the verified result ("X of Y eligible" plus the overall count), and why the one remaining lead can't count.`;
+const SYSTEM = `You are a data integration engineer's agent, investigating a lead-tracking problem for a client. The data is a built-in sample.\n${RULES}`;
 
 // --mcp: this file doubles as a tiny MCP server (stdio, JSON-RPC) serving the four tools,
 // so the visitor's own Claude Code can call them. No SDK, no dependencies.
@@ -263,14 +309,18 @@ function runLive(emit) {
 }
 
 // The verified result, computed by code from the sample, independent of what the model wrote.
-function codeCheck() {
-  const before = sampleLeads("before_fix"), after = sampleLeads("after_fix");
-  const ok = (l) => metaStatus(l) === "credited", eligible = after.filter((l) => l.days_since_click <= META_WINDOW_DAYS);
-  return `Checked by code: before ${count(before, ok)} of ${before.length} credited; after ${count(eligible, ok)} of ${eligible.length} eligible (${count(after, ok)} of ${after.length} overall).`;
+// The footer's verdict: did the agent's last submit_findings pass the code check?
+function verdict(events) {
+  const t = truth(), subs = events.filter((e) => e.type === "tool" && e.name === "submit_findings");
+  const last = subs[subs.length - 1], tries = subs.length;
+  const nums = `before ${t.before_credited} of ${t.before_total} credited; after ${t.after_credited} of ${t.after_eligible} eligible (${t.after_credited} of ${t.after_total} overall)`;
+  if (last?.result?.verified) return green(`  Verified by code${tries > 1 ? ` on try ${tries}` : ""}: every fact the agent reported matches the data, ${nums}.`);
+  return orange(`  Not verified: the agent finished without passing the code check. The data says ${nums}.`);
 }
 
 function renderEvent(e) {
-  const args = (i) => Object.entries(i || {}).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(", ");
+  const args = (i) => e.name === "submit_findings" ? `${Object.keys(i || {}).length} facts`
+    : Object.entries(i || {}).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(", ");
   if (e.type === "note") return wrap(e.text, 72).map((l) => "  " + dim(l)).join("\n");
   if (e.type === "tool") return `  ${orange("→")} ${cyan(`${e.name}(${args(e.input)})`)}\n${wrap(SUMMARY[e.name](e.result), 68).map((l) => "      " + l).join("\n")}`;
   if (e.type === "tool_error") return `  ${orange("→")} ${cyan(`${e.name}(${args(e.input)})`)}\n      ${orange("error: " + e.error)}`;
@@ -290,7 +340,7 @@ const demoHeader = (live) => [
   bold("Live demo") + dim(live ? `  ·  running now on your Claude plan, through Claude Code` : "  ·  replay of a recorded real run, offline, sample data"),
   "",
   wrap("Task: " + TASK, 72).map((l) => "  " + l).join("\n"),
-  dim("  Tools: query_crm, query_meta_credits, segment_by_browser, check_field_lengths"),
+  dim("  Tools: query_crm, query_meta_credits, segment_by_browser, check_field_lengths, submit_findings"),
   "",
 ].join("\n");
 
@@ -298,7 +348,7 @@ function demoFooter(run, live) {
   const tokens = run.usage.input_tokens + run.usage.output_tokens;
   return [
     "",
-    green("  " + codeCheck()),
+    verdict(run.events),
     "",
     dim(`${live ? "This run" : `Recorded ${run.recorded_at.slice(0, 10)}`}: ${run.model}, ${run.turns} turns, ${tokens.toLocaleString("en-US")} tokens.`),
     dim("The leads are sample data. Real result from my GoldenComm work: 3 of 12 iPhone"),
@@ -350,7 +400,7 @@ function hasClaude() {
 
 function menu() {
   const main = [
-    { label: "Run the live demo", act: async () => {
+    { label: "Watch the agent demo (recorded)", act: async () => {
       busy = true; skipping = false; shown = "";
       if (drawn) process.stdout.write(`\x1b[${drawn}A\x1b[0J`);
       await replay(() => skipping);
@@ -410,13 +460,50 @@ function menu() {
   });
 }
 
+// --brief: the case for a visitor's own Claude Code (or any coding agent) to work in their session.
+// It calls the tools as shell commands pinned to this version: npx -y edisonmartin@X tool <name> ...
+function brief() {
+  const v = require("../package.json").version;
+  const cmd = process.env.EDISONMARTIN_TOOL_CMD || `npx -y edisonmartin@${v} tool`; // override only for testing unpublished code
+  return [
+    "Case brief from npx edisonmartin (Edison Martin's portfolio). You are the agent; the data is a built-in sample.",
+    "",
+    "Task: " + TASK,
+    "",
+    RULES,
+    "",
+    "Tools: run each as a shell command. Each prints JSON. period is before_fix or after_fix.",
+    ...TOOLS.filter((t) => t.name !== "submit_findings").map((t) => `  ${cmd} ${t.name} <period>    ${t.description}`),
+    `  ${cmd} submit_findings '<json>'    ${TOOLS.find((t) => t.name === "submit_findings").description}`,
+    "    JSON fields:",
+    ...Object.entries(FACTS).map(([k, [type, d]]) => `      ${k} (${type}): ${d}`),
+    "",
+    "Show the user each command's result in a line or two as you go, then finish as described above.",
+  ].join("\n");
+}
+
+function toolCommand([name, arg]) {
+  try {
+    const input = name === "submit_findings" ? JSON.parse(arg || "null") : { period: arg };
+    console.log(JSON.stringify(runTool(name, input), null, 2));
+  } catch (e) {
+    console.log(JSON.stringify({ error: e.message }));
+    process.exitCode = 1;
+  }
+}
+
 const args = process.argv.slice(2);
 if (args.includes("--mcp")) {
   mcpServer();
+} else if (args[0] === "tool") {
+  toolCommand(args.slice(1));
+} else if (args.includes("--brief")) {
+  console.log(brief());
 } else if (args.includes("--help") || args.includes("-h")) {
   console.log("Usage: npx edisonmartin [--demo] [--live] [--cases] [--json] [--no-menu]\n" +
     "  --demo     replay a recorded run of the agent demo (offline, sample data) and exit\n" +
     "  --live     run the agent demo now on your Claude plan, through Claude Code\n" +
+    "  --brief    print the case for your own Claude Code session to investigate\n" +
     "  --cases    print every case study and exit\n" +
     "  --json     everything as JSON\n  --no-menu  print the card and exit");
 } else if (args.includes("--json")) {

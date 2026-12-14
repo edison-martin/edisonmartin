@@ -10,10 +10,13 @@ const ROOT = path.join(__dirname, "..");
 const C = JSON.parse(fs.readFileSync(path.join(ROOT, "content.json"), "utf8"));
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const CMD = "npx edisonmartin";
+// The day.ai-style option: hand the demo to the visitor's own Claude Code session.
+const PROMPT = "Run `npx -y edisonmartin@latest --brief` and follow the brief it prints: investigate the case with the tools it lists, show me each result as you go, and finish with the verified findings and the client update.";
+const REPO = "https://github.com/edison-martin/edisonmartin";
 
 // real CLI output, plus the menu as it first appears
 const cardText = execFileSync(process.execPath, [path.join(ROOT, "bin/card.js"), "--no-menu"], { env: { ...process.env, NO_COLOR: "1" } }).toString().trimEnd();
-const menu = ["Run the live demo", "Read case studies", "My tools", ...Object.keys(C.links).map((k) => `Open ${k}`), "Copy my email", "Quit"];
+const menu = ["Watch the agent demo (recorded)", "Run it live on your Claude", "Read case studies", "My tools", ...Object.keys(C.links).map((k) => `Open ${k}`), "Copy my email", "Quit"];
 const term = [
   `<span class="p">~ %</span> ${esc(CMD)}`,
   esc(cardText),
@@ -38,7 +41,7 @@ const projects = C.projects.map((p) => `<li><b>${esc(p.name)}</b><span>${esc(p.t
 const steps = [
   ["Copy", `Click the button above. It's one line: <code>${CMD}</code>.`],
   ["Paste", "Run it in any terminal with Node 18 or newer. Nothing is installed globally."],
-  ["Browse", "Run the live demo, read the case studies, open links or copy my email. Press q to leave."],
+  ["Browse", "Watch the recorded agent demo or run it live on your own Claude, read the case studies, open links or copy my email. Press q to leave."],
 ];
 const faq = [
   ["Is it safe to run?", "It's one small file plus a content file and a recorded demo run. No dependencies, no install scripts, no network calls: the demo is a Claude agent investigating a real case, replayed offline on sample data. Only <code>--live</code> goes online: it runs the agent on your own Claude plan through your installed Claude Code, with no API key. To read the source without running it: <code>npm pack edisonmartin</code> downloads it as a file."],
@@ -95,6 +98,10 @@ h1{font-size:clamp(56px,8.4vw,120px);line-height:.92;letter-spacing:-.045em;font
 .lede{font-size:clamp(20px,2vw,24px);line-height:1.3;margin:0 0 var(--s3);max-width:22ch}
 .cmd{display:flex;align-items:center;gap:var(--s2);border:1px solid var(--ink);border-radius:12px;padding:var(--s1) var(--s1) var(--s1) var(--s2);max-width:460px}
 .cmd code{flex:1;font-size:18px}
+.cmd{position:relative}
+#more{background:none;color:var(--ink);border:1px solid var(--line);padding:0 12px;font-weight:400}
+#more:hover,#more[aria-expanded=true]{border-color:var(--ink)}
+#mmenu{top:calc(100% + 6px);width:260px}
 .cmd code::before{content:"$ ";color:var(--mute)}
 button{font:600 15px/1 var(--sans);border:0;border-radius:8px;background:var(--accent);color:#fff;padding:0 var(--s2);height:44px;cursor:pointer;flex:none}
 button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
@@ -177,7 +184,8 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
       <h1>${esc(C.name.split(" ")[0])}<br>${esc(C.name.split(" ").slice(1).join(" "))}</h1>
       <p class="lede">${esc(C.headline)}</p>
       <p class="offer">Want to run the live demo?</p>
-      <div class="cmd"><code id="cmd">${CMD}</code><button id="copy" type="button">Copy</button></div>
+      <div class="cmd"><code id="cmd">${CMD}</code><button id="copy" type="button">Copy</button><button id="more" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="mmenu" aria-label="More ways to start">▾</button>
+        <div class="menu" id="mmenu" role="menu" aria-label="More ways to start"><p>Run it with your own Claude</p><button type="button" role="menuitem" data-a="cc">Open in Claude Code</button><button type="button" role="menuitem" data-a="prompt">Copy prompt for Claude Code</button><button type="button" role="menuitem" data-a="gh">View on GitHub</button></div></div>
       <p class="note" style="margin-top:var(--s1)">No terminal? <a href="#work">Read the work instead</a>.</p>
     </div>
     <div class="pic">
@@ -268,6 +276,28 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
   // before its click fires, so a null target must not close the menu; outside taps are handled by the click listener.
   tmenu.addEventListener("focusout", (e) => { if (isOpen() && e.relatedTarget && !tmenu.contains(e.relatedTarget) && e.relatedTarget !== tbtn) open(false); });
   mark();
+  const more = document.getElementById("more"), mmenu = document.getElementById("mmenu");
+  const mOpen = (on) => { mmenu.classList.toggle("open", on); more.setAttribute("aria-expanded", String(on)); if (on) mmenu.querySelector("button").focus(); };
+  more.addEventListener("click", (e) => { e.stopPropagation(); mOpen(!mmenu.classList.contains("open")); });
+  document.addEventListener("click", (e) => { if (mmenu.classList.contains("open") && !mmenu.contains(e.target)) mOpen(false); });
+  mmenu.addEventListener("keydown", (e) => {
+    const items = [...mmenu.querySelectorAll("button")], n = items.indexOf(document.activeElement);
+    if (e.key === "Escape") { mOpen(false); more.focus(); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); items[(n + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length].focus(); }
+  });
+  mmenu.addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-a]"); if (!b) return;
+    const prompt = ${JSON.stringify(PROMPT)};
+    if (b.dataset.a === "cc") location.href = "claude-cli://open?q=" + encodeURIComponent(prompt);
+    if (b.dataset.a === "gh") window.open(${JSON.stringify(REPO)}, "_blank", "noopener");
+    if (b.dataset.a === "prompt") {
+      try { await navigator.clipboard.writeText(prompt); b.textContent = "Copied: paste it into Claude Code"; }
+      catch { b.textContent = "Copy failed: see the GitHub README"; }
+      setTimeout(() => { b.textContent = "Copy prompt for Claude Code"; }, 2200);
+      return;
+    }
+    mOpen(false);
+  });
   const btn = document.getElementById("copy");
   btn.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(${JSON.stringify(CMD)}); btn.textContent = "Copied"; }
