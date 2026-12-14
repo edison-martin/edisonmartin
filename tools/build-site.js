@@ -149,6 +149,9 @@ h1{font-size:clamp(56px,8.4vw,120px);line-height:.92;letter-spacing:-.045em;font
 #more{background:none;color:var(--ink);border:1px solid var(--line);padding:0 12px;font-weight:400}
 #more:hover,#more[aria-expanded=true]{border-color:var(--ink)}
 #mmenu{top:calc(100% + 6px);width:260px}
+.noagent{margin-top:var(--s1);line-height:2}
+.noagent code{font-size:14px;color:var(--ink);background:var(--line);border-radius:6px;padding:3px 7px}
+#copy{height:28px;padding:0 10px;font:500 13px var(--sans);margin:0 4px 0 6px;vertical-align:middle;background:none;color:var(--ink);border:1px solid var(--line)}#copy:hover{border-color:var(--ink)}
 .cmd code::before{content:"$ ";color:var(--mute)}
 button{font:600 15px/1 var(--sans);border:0;border-radius:8px;background:var(--accent);color:#fff;padding:0 var(--s2);height:44px;cursor:pointer;flex:none}
 button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
@@ -240,8 +243,8 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
       <p class="lede">${esc(C.headline)}</p>
       <p class="offer">Want to run the live demo?</p>
       <div class="cmd ask"><button id="cprompt" type="button"><span id="cplabel">Copy the prompt</span><span class="agents">Then paste it into Claude Code, Codex or Cursor</span></button><button id="more" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="mmenu" aria-label="More ways to start">▾</button>
-        <div class="menu" id="mmenu" role="menu" aria-label="More ways to start"><p>Open it in</p><button type="button" role="menuitem" data-a="cc">Claude Code</button><button type="button" role="menuitem" data-a="codex">Codex</button><button type="button" role="menuitem" data-a="cursor">Cursor</button><p>Or</p><button type="button" role="menuitem" data-a="npx" id="npxitem">Copy terminal command</button><button type="button" role="menuitem" data-a="gh">View on GitHub</button></div></div>
-      <p class="note" style="margin-top:var(--s1)">No agent? <a href="#work">Read the work instead</a>.</p>
+        <div class="menu" id="mmenu" role="menu" aria-label="More ways to start"><p>Open it in</p><button type="button" role="menuitem" data-a="cc">Claude Code</button><button type="button" role="menuitem" data-a="codex">Codex</button><button type="button" role="menuitem" data-a="cursor">Cursor</button><button type="button" role="menuitem" data-a="gh">View on GitHub</button></div></div>
+      <p class="note noagent">No agent? Run <code id="cmd">${CMD}</code><button id="copy" type="button">Copy</button> in your terminal, or <a href="#work">read the work instead</a>.</p>
     </div>
     <div class="pic">
       <div class="term agent" aria-label="Your agent starting on the case after you paste the prompt"><div class="bar"><i></i><i></i><i></i><span>your agent</span></div><pre>${term}</pre></div>
@@ -356,13 +359,14 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
     };
     if (go[b.dataset.a]) location.href = go[b.dataset.a];
     if (b.dataset.a === "gh") window.open(${JSON.stringify(REPO)}, "_blank", "noopener");
-    if (b.dataset.a === "npx") {
-      try { await navigator.clipboard.writeText(${JSON.stringify(CMD)}); b.textContent = "Copied: ${CMD}"; }
-      catch { b.textContent = "Run: ${CMD}"; }
-      setTimeout(() => { b.textContent = "Copy terminal command"; }, 2000);
-      return;
-    }
     mOpen(false);
+  });
+  const btn = document.getElementById("copy");
+  btn.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(${JSON.stringify(CMD)}); btn.textContent = "Copied"; }
+    catch { const r = document.createRange(); r.selectNodeContents(document.getElementById("cmd"));
+            const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Press ⌘C"; }
+    setTimeout(() => { btn.textContent = "Copy"; }, 1800);
   });
   const cp = document.getElementById("cprompt"), cpl = document.getElementById("cplabel");
   cp.addEventListener("click", async () => {
