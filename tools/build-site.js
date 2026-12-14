@@ -78,7 +78,7 @@ const faq = [
 const skins = [
   ["Match my device", [["", "Auto", "#f9f6ee", "#0e0e0c"]]],
   ["Light", [["paper", "Paper", "#f9f6ee", "#141413"], ["white", "White", "#ffffff", "#111111"]]],
-  ["Dark", [["dim", "Dim", "#15202b", "#e7e9ea"], ["black", "Black (OLED)", "#000000", "#f5f5f5"]]],
+  ["Dark", [["dim", "Dim", "#15202b", "#e7e9ea"], ["black", "Black", "#000000", "#f5f5f5"]]],
 ];
 const html = `<!DOCTYPE html>
 <html lang="en">
@@ -129,10 +129,14 @@ a{color:inherit;text-underline-offset:3px}
 code{font:15px/1.4 var(--mono);overflow-wrap:anywhere}
 .wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
 .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--s3)}
-nav{display:flex;align-items:center;gap:var(--s3);height:64px;border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;gap:0;height:64px;border-bottom:1px solid var(--line)}
 nav b{font-weight:600;margin-right:auto;white-space:nowrap}
 .offer{margin:0 0 var(--s1);font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.01em;color:var(--accent)}
 nav a{text-decoration:none;color:var(--mute);font-size:15px}nav a:hover{color:var(--ink)}
+/* Full-height hit areas with no gaps, so the cursor doesn't flicker between links. */
+nav>a,.theme>button{display:inline-flex;align-items:center;height:64px;padding:0 12px;cursor:pointer}
+nav .theme>button{height:64px}
+#tmenu{top:58px}
 .hero{padding:var(--s4) 0;align-items:center}
 .hero .text{grid-column:span 5}.hero .pic{grid-column:span 7}
 h1{font-size:clamp(56px,8.4vw,120px);line-height:.92;letter-spacing:-.045em;font-weight:700;margin:0 0 var(--s3)}
@@ -230,8 +234,8 @@ h3{font-size:22px;line-height:1.2;font-weight:600;margin:0 0 var(--s2)}
 .contact{grid-column:span 5;display:grid;gap:var(--s1);align-content:start}
 .contact a{font-size:20px}
 footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid var(--line)}
-@media(max-width:900px){.grid{column-gap:var(--s1)}.case summary{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:var(--s1);row-gap:4px}.case summary .client{grid-column:2}nav{gap:var(--s2)}.term pre{padding:var(--s2);font-size:clamp(7px,calc((100vw - 68px) / 37.6),12px)}.term.agent pre{font-size:11.5px}.tg{grid-column:span 6}.intro{grid-column:1/-1}.grid>*,.hero .text,.hero .pic,.step,.qa,.case,.now,.contact{grid-column:1/-1}.proj{grid-template-columns:minmax(0,1fr)}nav a.hide{display:none}}
-@media(max-width:400px){nav{gap:12px}nav a,.theme>button{font-size:14px}}
+@media(max-width:900px){.grid{column-gap:var(--s1)}.case summary{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:var(--s1);row-gap:4px}.case summary .client{grid-column:2}nav{gap:0}.term pre{padding:var(--s2);font-size:clamp(7px,calc((100vw - 68px) / 37.6),12px)}.term.agent pre{font-size:11.5px}.tg{grid-column:span 6}.intro{grid-column:1/-1}.grid>*,.hero .text,.hero .pic,.step,.qa,.case,.now,.contact{grid-column:1/-1}.proj{grid-template-columns:minmax(0,1fr)}nav a.hide{display:none}}
+@media(max-width:400px){nav{gap:0}nav>a,.theme>button{padding:0 8px}nav a,.theme>button{font-size:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
