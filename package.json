@@ -1,24 +1,31 @@
 {
   "name": "edisonmartin",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Edison Martin's portfolio for the terminal. Run: npx edisonmartin",
   "bin": {
     "edisonmartin": "bin/card.js"
   },
   "files": [
     "bin/card.js",
-    "content.json"
+    "content.json",
+    "demo-run.json"
   ],
   "engines": {
-    "node": ">=16"
+    "node": ">=18"
   },
   "keywords": [
     "card",
     "business-card",
     "npx",
-    "edison-martin"
+    "edison-martin",
+    "claude",
+    "agent"
   ],
   "author": "Edison Martin",
   "license": "MIT",
-  "homepage": "https://github.com/edison-martin"
+  "homepage": "https://edison-martin.github.io/edisonmartin/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/edison-martin/edisonmartin.git"
+  }
 }

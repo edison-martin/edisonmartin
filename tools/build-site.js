@@ -37,11 +37,11 @@ const projects = C.projects.map((p) => `<li><b>${esc(p.name)}</b><span>${esc(p.t
 
 const steps = [
   ["Copy", `Click the button above. It's one line: <code>${CMD}</code>.`],
-  ["Paste", "Run it in any terminal with Node 16 or newer. Nothing is installed globally."],
+  ["Paste", "Run it in any terminal with Node 18 or newer. Nothing is installed globally."],
   ["Browse", "Run the live demo, read the case studies, open links or copy my email. Press q to leave."],
 ];
 const faq = [
-  ["Is it safe to run?", "It's one small file plus a content file. No dependencies, no install scripts, no network calls; the demo uses built-in sample data. To read the source without running it: <code>npm pack edisonmartin</code> downloads it as a file."],
+  ["Is it safe to run?", "It's one small file plus a content file and a recorded demo run. No dependencies, no install scripts, no network calls: the demo is a Claude agent investigating a real case, replayed offline on sample data. Only <code>--live</code> goes online: it runs the agent on your own Claude plan through your installed Claude Code, with no API key. To read the source without running it: <code>npm pack edisonmartin</code> downloads it as a file."],
   ["Does it leave anything behind?", "npx keeps a cached copy like any npx run, and installs nothing globally. There's no tracking."]
 ];
 
