@@ -150,7 +150,12 @@ h1{font-size:clamp(56px,8.4vw,120px);line-height:.92;letter-spacing:-.045em;font
 .noagent{margin-top:var(--s1);line-height:2}
 #cmd{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 9px;margin:0 2px;vertical-align:middle;background:var(--line);color:var(--ink);border:1px solid transparent;border-radius:7px;font:400 14px ui-monospace,SFMono-Regular,Menlo,monospace;cursor:pointer;transition:border-color .15s ease,background-color .15s ease}
 #cmd:hover{border-color:var(--ink)}#cmd:active{transform:scale(.98)}
-#cmd .ci{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.4;opacity:.65}#cmd:hover .ci{opacity:1}
+#cmd{position:relative}
+#cmd svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.4}
+#cmd .ci{opacity:.65}#cmd:hover .ci{opacity:1}#cmd .ck{display:none;stroke-width:1.8}
+#cmd.done .ci{display:none}#cmd.done .ck{display:block}
+#cmd::after{content:"Copied";position:absolute;left:50%;bottom:calc(100% + 6px);transform:translate(-50%,4px);font:500 12px var(--sans);color:var(--bg);background:var(--ink);padding:3px 8px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease}
+#cmd.done::after{opacity:1;transform:translate(-50%,0)}
 .cmd code::before{content:"$ ";color:var(--mute)}
 button{font:600 15px/1 var(--sans);border:0;border-radius:8px;background:var(--accent);color:#fff;padding:0 var(--s2);height:44px;cursor:pointer;flex:none}
 button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
@@ -243,7 +248,7 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
       <p class="offer">Want to run the live demo?</p>
       <div class="cmd ask"><button id="cprompt" type="button"><span id="cplabel">Copy the prompt</span><span class="agents">Paste into Claude Code, Codex or Cursor</span></button><button id="more" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="mmenu" aria-label="More ways to start">▾</button>
         <div class="menu" id="mmenu" role="menu" aria-label="More ways to start"><p>Open it in</p><button type="button" role="menuitem" data-a="cc">Claude Code</button><button type="button" role="menuitem" data-a="codex">Codex</button><button type="button" role="menuitem" data-a="cursor">Cursor</button><button type="button" role="menuitem" data-a="gh">View on GitHub</button></div></div>
-      <p class="note noagent">No agent? Run <button id="cmd" type="button" title="Click to copy" aria-label="Copy ${CMD} to your clipboard"><span id="cmdtxt">${CMD}</span><svg class="ci" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg></button>, or <a href="#work">read the work</a>.</p>
+      <p class="note noagent">No agent? Run <button id="cmd" type="button" title="Click to copy" aria-label="Copy ${CMD} to your clipboard"><span id="cmdtxt">${CMD}</span><svg class="ci" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg></button>, or <a href="#work">read the work</a>.</p>
     </div>
     <div class="pic">
       <div class="term agent" aria-label="Your agent starting on the case after you paste the prompt"><div class="bar"><i></i><i></i><i></i><span>your agent</span></div><pre>${term}</pre></div>
@@ -358,9 +363,9 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
   });
   const cmdBtn = document.getElementById("cmd"), cmdTxt = document.getElementById("cmdtxt");
   cmdBtn.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(${JSON.stringify(CMD)}); cmdTxt.textContent = "Copied to clipboard"; }
-    catch { cmdTxt.textContent = "Copy failed: type it"; }
-    setTimeout(() => { cmdTxt.textContent = ${JSON.stringify(CMD)}; }, 1600);
+    // ponytail: the chip never changes size; a check icon and a floating "Copied" tag confirm it.
+    try { await navigator.clipboard.writeText(${JSON.stringify(CMD)}); cmdBtn.classList.add("done"); setTimeout(() => cmdBtn.classList.remove("done"), 1400); }
+    catch { const r = document.createRange(); r.selectNodeContents(cmdTxt); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
   });
   const cp = document.getElementById("cprompt"), cpl = document.getElementById("cplabel");
   cp.addEventListener("click", async () => {
