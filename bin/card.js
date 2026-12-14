@@ -166,6 +166,7 @@ Facts you can rely on:
 How to work:
 - Investigate before_fix first: reproduce the problem, segment it, find the root cause, and check field lengths for related data loss. Then verify with after_fix.
 - Call independent tools in parallel. Before each batch of tool calls, write one short sentence on what you are checking.
+- Use only numbers that appear in tool results, and describe each lead's status in the words query_meta_credits uses. A lead past the ${META_WINDOW_DAYS}-day window was never sent to Meta; don't say Meta received or rejected it.
 - Use only numbers that appear in tool results. Count a lead as eligible only if its click was within ${META_WINDOW_DAYS} days, and report the verified result as "X of Y eligible" plus the overall count.
 Finish with two parts, plain text with no markdown headings or bold:
 Findings: 3 or 4 short bullets starting with "- ".
@@ -340,6 +341,13 @@ function toolsText() {
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// True when a claude command is on PATH, so the menu can offer the live run.
+function hasClaude() {
+  const names = process.platform === "win32" ? ["claude.exe", "claude.cmd"] : ["claude"];
+  return (process.env.PATH || "").split(require("node:path").delimiter).some((d) =>
+    names.some((n) => { try { require("node:fs").accessSync(require("node:path").join(d, n), require("node:fs").constants.X_OK); return true; } catch { return false; } }));
+}
+
 function menu() {
   const main = [
     { label: "Run the live demo", act: async () => {
@@ -348,6 +356,12 @@ function menu() {
       await replay(() => skipping);
       busy = false; drawn = 0; return "";
     } },
+    ...(hasClaude() ? [{ label: `Run it live on your Claude ${dim("(uses Claude Code)")}`, act: async () => {
+      busy = true; shown = "";
+      if (drawn) process.stdout.write(`\x1b[${drawn}A\x1b[0J`);
+      await live(null);
+      busy = false; drawn = 0; return "";
+    } }] : []),
     { label: "Read case studies", act: () => (view = "cases", i = 0, shown = "", "") },
     { label: "My tools", act: () => (shown = toolsText(), "") },
     ...Object.entries(ME.links).map(([k, v]) => ({
