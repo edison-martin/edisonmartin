@@ -11,6 +11,9 @@ const C = JSON.parse(fs.readFileSync(path.join(ROOT, "content.json"), "utf8"));
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const CMD = "npx edisonmartin";
 const REPO = "https://github.com/edison-martin/edisonmartin";
+const SITE = "https://edison-martin.github.io/edisonmartin/";
+const OG_TITLE = `${C.name}: run my live demo with your coding agent`;
+const DESC = `${C.headline} Copy one prompt into Claude Code, Codex or Cursor: your agent investigates a real tracking bug on sample data and has to pass a code check before it answers.`;
 const VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version;
 // The day.ai pattern: the hero copies a prompt for the visitor's own coding agent, which fetches
 // CASE.md (generated below from `card.js --brief`) and follows it.
@@ -75,7 +78,21 @@ const html = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Edison Martin</title>
 <meta name="claude:search" content="A personal portfolio site built around a terminal command you copy and run to browse the portfolio in your terminal. Off-white page with a large name, a dark terminal window showing the command's output, a how-it-works strip, safety answers and expandable case studies. A theme menu offers auto, paper, white, dim and true black. Developer portfolio, CLI business card, npx card.">
-<meta name="description" content="${esc(C.name)}: ${esc(C.headline)} Run ${CMD} to browse this portfolio in your terminal.">
+<meta name="description" content="${esc(DESC)}">
+<link rel="canonical" href="${SITE}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${esc(C.name)}">
+<meta property="og:title" content="${esc(OG_TITLE)}">
+<meta property="og:description" content="${esc(DESC)}">
+<meta property="og:url" content="${SITE}">
+<meta property="og:image" content="${SITE}og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(C.name)}: ${esc(C.headline)} Want to run the live demo? Copy a prompt for your coding agent.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(OG_TITLE)}">
+<meta name="twitter:description" content="${esc(DESC)}">
+<meta name="twitter:image" content="${SITE}og.png">
 <script>try{const k=localStorage.getItem("skin");if(["paper","white","dim","black"].includes(k))document.documentElement.dataset.skin=k}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
