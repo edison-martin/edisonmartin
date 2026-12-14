@@ -29,7 +29,8 @@ code{font:15px/1.4 var(--mono);overflow-wrap:anywhere}
 .wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
 .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--s3)}
 nav{display:flex;align-items:center;gap:var(--s3);height:64px;border-bottom:1px solid var(--line)}
-nav b{font-weight:600;margin-right:auto}
+nav b{font-weight:600;margin-right:auto;white-space:nowrap}
+.offer{margin:0 0 var(--s1);font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.01em;color:var(--accent)}
 nav a{text-decoration:none;color:var(--mute);font-size:15px}nav a:hover{color:var(--ink)}
 .hero{padding:var(--s4) 0;align-items:center}
 .hero .text{grid-column:span 5}.hero .pic{grid-column:span 7}
@@ -45,7 +46,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 .bar{display:flex;gap:var(--s1);align-items:center;padding:12px var(--s2);border-bottom:1px solid var(--slab-line)}
 .bar i{width:12px;height:12px;border-radius:50%;background:var(--slab-dot)}
 .bar span{margin-left:auto;margin-right:auto;font:13px var(--mono);color:var(--slab-mute);transform:translateX(-26px)}
-.term pre{margin:0;padding:var(--s3) var(--s2) var(--s3) var(--s3);font:clamp(11px,1.12vw,14px)/1.5 var(--mono);overflow-x:auto}
+.term pre{margin:0;padding:var(--s3);font:clamp(11px,1.12vw,14px)/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;overflow-x:auto}
 .term .p,.term .m{color:var(--slab-mute)}.term .sel{color:var(--accent)}
 section{padding:var(--s4) 0;border-top:1px solid var(--line)}
 section.top{border-top:0;padding-top:var(--s3)}
@@ -103,7 +104,8 @@ h3{font-size:22px;line-height:1.2;font-weight:600;margin:0 0 var(--s2)}
 .contact{grid-column:span 5;display:grid;gap:var(--s1);align-content:start}
 .contact a{font-size:20px}
 footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid var(--line)}
-@media(max-width:900px){.term pre{font-size:12px}.tg{grid-column:span 6}.intro{grid-column:1/-1}.grid>*,.hero .text,.hero .pic,.step,.qa,.case,.now,.contact{grid-column:1/-1}.proj{grid-template-columns:minmax(0,1fr)}nav a.hide{display:none}}
+@media(max-width:900px){.grid{column-gap:var(--s1)}.case summary{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:var(--s1);row-gap:4px}.case summary .client{grid-column:2}nav{gap:var(--s2)}.term pre{padding:var(--s2);font-size:clamp(7px,calc((100vw - 68px) / 37.6),12px)}.tg{grid-column:span 6}.intro{grid-column:1/-1}.grid>*,.hero .text,.hero .pic,.step,.qa,.case,.now,.contact{grid-column:1/-1}.proj{grid-template-columns:minmax(0,1fr)}nav a.hide{display:none}}
+@media(max-width:400px){nav{gap:12px}nav a,.theme>button{font-size:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -117,8 +119,9 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
     <div class="text">
       <h1>Edison<br>Martin</h1>
       <p class="lede">I connect systems and make sure the data arrives.</p>
+      <p class="offer">Want to run the live demo?</p>
       <div class="cmd"><code id="cmd">npx edisonmartin</code><button id="copy" type="button">Copy</button></div>
-      <p class="note">The terminal version has one thing this page doesn't: a quick live demo of how I check that data actually arrived. No terminal? <a href="#work">Read it here</a>.</p>
+      <p class="note" style="margin-top:var(--s1)">No terminal? <a href="#work">Read the work instead</a>.</p>
     </div>
     <div class="pic">
       <div class="term" aria-label="Terminal running npx edisonmartin"><div class="bar"><i></i><i></i><i></i><span>zsh</span></div><pre><span class="p">~ %</span> npx edisonmartin
@@ -250,7 +253,9 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
   });
   document.addEventListener("click", (e) => { if (isOpen() && !tmenu.contains(e.target)) open(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen()) { open(false); tbtn.focus(); } });
-  tmenu.addEventListener("focusout", (e) => { if (isOpen() && !tmenu.contains(e.relatedTarget) && e.relatedTarget !== tbtn) open(false); });
+  // Close when keyboard focus moves to another element. A tap on Safari blurs to nothing (relatedTarget null)
+  // before its click fires, so a null target must not close the menu; outside taps are handled by the click listener.
+  tmenu.addEventListener("focusout", (e) => { if (isOpen() && e.relatedTarget && !tmenu.contains(e.relatedTarget) && e.relatedTarget !== tbtn) open(false); });
   mark();
   const btn = document.getElementById("copy");
   btn.addEventListener("click", async () => {
