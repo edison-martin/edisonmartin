@@ -68,13 +68,15 @@ const cases = `<div class="cases">` + C.cases.map((k) => `
 const projects = C.projects.map((p) => `<li><b>${esc(p.name)}</b><span>${esc(p.text)}</span></li>`).join("");
 
 const steps = [
-  ["Copy", `Click the prompt button above. It asks your coding agent to fetch one file, <a href="${REPO}/blob/main/CASE.md">CASE.md</a>, and follow it.`],
-  ["Paste", "Paste it into Claude Code, Codex or Cursor, or open it there from the ▾ menu. Your agent investigates a real tracking bug on sample data with five read-only tools."],
-  ["Check", `Before it answers, your agent has to submit its facts to a code check, and wrong numbers get sent back. Prefer a terminal? <code>${CMD}</code> has the card, a recorded run and the case studies.`],
+  ["1. Copy the prompt", `Click <b>Copy the prompt</b>. It's one sentence that points your agent at a short brief, <a href="${REPO}/blob/main/CASE.md">CASE.md</a>.`],
+  ["2. Paste it into your agent", "Use Claude Code, Codex or Cursor, or open it there from the ▾ menu. Your agent takes the case: a client's Meta ads were getting credit for only some of their iPhone leads. It works it out from sample data with four read-only tools."],
+  ["3. Watch it get checked", "Before it can answer, your agent submits what it found. Code checks every number against the data and sends wrong ones back. Only then does it write the client update."],
 ];
 const faq = [
-  ["Is it safe to run?", `The prompt has your agent read <a href="${REPO}/blob/main/CASE.md">CASE.md</a>, plain text you can read first, and run <code>npx -y edisonmartin@${VERSION} tool ...</code> commands: one small package with no dependencies or install scripts, read-only over built-in sample data. Your agent asks before running commands unless you've allowed them. <code>${CMD}</code> on its own makes no network calls; only <code>--live</code> goes online, through your installed Claude Code.`],
-  ["Does it leave anything behind?", "npx keeps a cached copy like any npx run, and installs nothing globally. There's no tracking."]
+  ["What will my agent run?", `It reads <a href="${REPO}/blob/main/CASE.md">CASE.md</a>, which is plain text you can read first, then runs commands like <code>npx -y edisonmartin@${VERSION} tool query_crm before_fix</code>. Each one prints results from built-in sample data. Nothing is written anywhere, and your agent asks before running commands unless you've allowed them.`],
+  ["Is the package safe?", `It's one small file with no dependencies or install scripts, and the <a href="${REPO}">source is on GitHub</a>. Run on its own, <code>${CMD}</code> makes no network calls. Only <code>--live</code> goes online, and it runs through your own installed Claude Code.`],
+  ["Is the case real?", "The bug is real, from my contract work: the Facebook app's in-app browser on iPhone was dropping the label Meta needs. Meta credited 3 of 12 iPhone leads before the fix and 11 of 12 after; the 12th came after Meta's 7-day window. The leads in the demo are sample data with the same numbers."],
+  ["Does it leave anything behind?", "npx keeps a cached copy like any npx run and installs nothing globally. There's no tracking."],
 ];
 
 const skins = [
@@ -207,6 +209,7 @@ h3{font-size:22px;line-height:1.2;font-weight:600;margin:0 0 var(--s2)}
 .step{grid-column:span 4}.step h3{margin-bottom:var(--s1)}
 .step p,.qa p{margin:0;color:var(--mute)}
 .qa{grid-column:span 6}
+.stepnote{grid-column:1/-1;margin-top:var(--s2)}
 .cases{grid-column:1/-1;border-top:1px solid var(--ink)}
 .case{border-bottom:1px solid var(--line)}
 .case summary{display:flex;align-items:baseline;gap:var(--s2);flex-wrap:wrap;min-height:64px;padding:var(--s2) 0;cursor:pointer;list-style:none}
@@ -255,6 +258,7 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
   <section id="how" class="grid">
     <h2>How it works</h2>
     ${steps.map(([t, p]) => `<div class="step"><h3>${t}</h3><p>${p}</p></div>`).join("")}
+    <p class="note stepnote">No agent? <code>${CMD}</code> in your terminal plays a recorded run and has the case studies and my tools.</p>
   </section>
 
   <section class="grid">
