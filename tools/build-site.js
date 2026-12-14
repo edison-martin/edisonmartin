@@ -67,16 +67,12 @@ const cases = `<div class="cases">` + C.cases.map((k) => `
 
 const projects = C.projects.map((p) => `<li><b>${esc(p.name)}</b><span>${esc(p.text)}</span></li>`).join("");
 
-const steps = [
-  ["Copy", `The prompt points your agent at <a href="${REPO}/blob/main/CASE.md">CASE.md</a>.`],
-  ["Paste", "Your agent investigates a real tracking bug on sample data."],
-  ["Check", "Code checks its numbers before it can answer."],
-];
+// ponytail: no "How it works" section; the hero box and the agent window already show it.
 const faq = [
-  ["What will my agent run?", `It reads <a href="${REPO}/blob/main/CASE.md">CASE.md</a>, then read-only commands like <code>npx -y edisonmartin@${VERSION} tool query_crm before_fix</code>. Your agent asks first.`],
-  ["Is it safe?", `One file, no dependencies, no install scripts. <a href="${REPO}">Source on GitHub</a>. No network calls except <code>--live</code>, which uses your own Claude Code.`],
-  ["Is the case real?", "Yes, from my contract work: Meta credited 3 of 12 iPhone leads before the fix and 11 of 12 after. The 12th was past Meta's 7-day window. The demo uses sample data with the same numbers."],
-  ["Does it leave anything behind?", "Only npx's usual cache. No tracking."],
+  ["What runs?", `<a href="${REPO}/blob/main/CASE.md">CASE.md</a>, then read-only <code>npx edisonmartin tool …</code> commands. Code checks the answer. Your agent asks first.`],
+  ["Is it safe?", `One file, no dependencies. <a href="${REPO}">Source on GitHub</a>. Offline except <code>--live</code>.`],
+  ["Is the case real?", "Yes. 3 of 12 iPhone leads credited before my fix, 11 of 12 after. The demo uses sample data with the same numbers."],
+  ["Anything left behind?", "npx's cache. No tracking."],
 ];
 
 const skins = [
@@ -236,7 +232,7 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
 </head>
 <body>
 <div class="wrap">
-  <nav id="top"><b><a href="#top">${esc(C.name)}</a></b><a class="hide" href="#how">How it works</a>${links}<div class="theme"><button id="tbtn" type="button" aria-haspopup="true" aria-expanded="false">Theme</button>
+  <nav id="top"><b><a href="#top">${esc(C.name)}</a></b><a class="hide" href="#faq">FAQ</a>${links}<div class="theme"><button id="tbtn" type="button" aria-haspopup="true" aria-expanded="false">Theme</button>
     <div class="menu" id="tmenu" role="menu" aria-label="Theme">${skins.map((g) => `<p>${g[0]}</p>` + g[1].map(([id, name, a, b]) => `<button type="button" data-k="${id}" aria-pressed="false"><span class="sw" style="--a:${a};--b:${b}"></span>${name}</button>`).join("")).join("")}</div></div></nav>
 
   <main id="home">
@@ -245,7 +241,7 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
       <h1>${esc(C.name.split(" ")[0])}<br>${esc(C.name.split(" ").slice(1).join(" "))}</h1>
       <p class="lede">${esc(C.headline)}</p>
       <p class="offer">Want to run the live demo?</p>
-      <div class="cmd ask"><button id="cprompt" type="button"><span id="cplabel">Copy the prompt</span><span class="agents">Paste it into Claude Code, Codex or Cursor</span></button><button id="more" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="mmenu" aria-label="More ways to start">▾</button>
+      <div class="cmd ask"><button id="cprompt" type="button"><span id="cplabel">Copy the prompt</span><span class="agents">Paste into Claude Code, Codex or Cursor</span></button><button id="more" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="mmenu" aria-label="More ways to start">▾</button>
         <div class="menu" id="mmenu" role="menu" aria-label="More ways to start"><p>Open it in</p><button type="button" role="menuitem" data-a="cc">Claude Code</button><button type="button" role="menuitem" data-a="codex">Codex</button><button type="button" role="menuitem" data-a="cursor">Cursor</button><button type="button" role="menuitem" data-a="gh">View on GitHub</button></div></div>
       <p class="note noagent">No agent? Run <button id="cmd" type="button" title="Click to copy" aria-label="Copy ${CMD} to your clipboard"><span id="cmdtxt">${CMD}</span><svg class="ci" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg></button>, or <a href="#work">read the work</a>.</p>
     </div>
@@ -254,12 +250,8 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
     </div>
   </header>
 
-  <section id="how" class="grid">
-    <h2>How it works</h2>
-    ${steps.map(([t, p]) => `<div class="step"><h3>${t}</h3><p>${p}</p></div>`).join("")}
-  </section>
 
-  <section class="grid">
+  <section id="faq" class="grid">
     <h2>Before you run it</h2>
     ${faq.map(([t, p]) => `<div class="qa"><h3>${t}</h3><p>${p}</p></div>`).join("")}
   </section>

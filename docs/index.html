@@ -150,7 +150,7 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
 </head>
 <body>
 <div class="wrap">
-  <nav id="top"><b><a href="#top">Edison Martin</a></b><a class="hide" href="#how">How it works</a><a href="https://github.com/edison-martin">GitHub</a><a href="https://www.linkedin.com/in/edison-m-b54323b6/">LinkedIn</a><div class="theme"><button id="tbtn" type="button" aria-haspopup="true" aria-expanded="false">Theme</button>
+  <nav id="top"><b><a href="#top">Edison Martin</a></b><a class="hide" href="#faq">FAQ</a><a href="https://github.com/edison-martin">GitHub</a><a href="https://www.linkedin.com/in/edison-m-b54323b6/">LinkedIn</a><div class="theme"><button id="tbtn" type="button" aria-haspopup="true" aria-expanded="false">Theme</button>
     <div class="menu" id="tmenu" role="menu" aria-label="Theme"><p>Match my device</p><button type="button" data-k="" aria-pressed="false"><span class="sw" style="--a:#f9f6ee;--b:#0e0e0c"></span>Auto</button><p>Light</p><button type="button" data-k="paper" aria-pressed="false"><span class="sw" style="--a:#f9f6ee;--b:#141413"></span>Paper</button><button type="button" data-k="white" aria-pressed="false"><span class="sw" style="--a:#ffffff;--b:#111111"></span>White</button><p>Dark</p><button type="button" data-k="dim" aria-pressed="false"><span class="sw" style="--a:#15202b;--b:#e7e9ea"></span>Dim</button><button type="button" data-k="black" aria-pressed="false"><span class="sw" style="--a:#000000;--b:#f5f5f5"></span>Black (OLED)</button></div></div></nav>
 
   <main id="home">
@@ -159,7 +159,7 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
       <h1>Edison<br>Martin</h1>
       <p class="lede">I connect systems and make sure the data arrives.</p>
       <p class="offer">Want to run the live demo?</p>
-      <div class="cmd ask"><button id="cprompt" type="button"><span id="cplabel">Copy the prompt</span><span class="agents">Paste it into Claude Code, Codex or Cursor</span></button><button id="more" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="mmenu" aria-label="More ways to start">▾</button>
+      <div class="cmd ask"><button id="cprompt" type="button"><span id="cplabel">Copy the prompt</span><span class="agents">Paste into Claude Code, Codex or Cursor</span></button><button id="more" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="mmenu" aria-label="More ways to start">▾</button>
         <div class="menu" id="mmenu" role="menu" aria-label="More ways to start"><p>Open it in</p><button type="button" role="menuitem" data-a="cc">Claude Code</button><button type="button" role="menuitem" data-a="codex">Codex</button><button type="button" role="menuitem" data-a="cursor">Cursor</button><button type="button" role="menuitem" data-a="gh">View on GitHub</button></div></div>
       <p class="note noagent">No agent? Run <button id="cmd" type="button" title="Click to copy" aria-label="Copy npx edisonmartin to your clipboard"><span id="cmdtxt">npx edisonmartin</span><svg class="ci" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg></button>, or <a href="#work">read the work</a>.</p>
     </div>
@@ -169,14 +169,10 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
     </div>
   </header>
 
-  <section id="how" class="grid">
-    <h2>How it works</h2>
-    <div class="step"><h3>Copy</h3><p>The prompt points your agent at <a href="https://github.com/edison-martin/edisonmartin/blob/main/CASE.md">CASE.md</a>.</p></div><div class="step"><h3>Paste</h3><p>Your agent investigates a real tracking bug on sample data.</p></div><div class="step"><h3>Check</h3><p>Code checks its numbers before it can answer.</p></div>
-  </section>
 
-  <section class="grid">
+  <section id="faq" class="grid">
     <h2>Before you run it</h2>
-    <div class="qa"><h3>What will my agent run?</h3><p>It reads <a href="https://github.com/edison-martin/edisonmartin/blob/main/CASE.md">CASE.md</a>, then read-only commands like <code>npx -y edisonmartin@1.0.4 tool query_crm before_fix</code>. Your agent asks first.</p></div><div class="qa"><h3>Is it safe?</h3><p>One file, no dependencies, no install scripts. <a href="https://github.com/edison-martin/edisonmartin">Source on GitHub</a>. No network calls except <code>--live</code>, which uses your own Claude Code.</p></div><div class="qa"><h3>Is the case real?</h3><p>Yes, from my contract work: Meta credited 3 of 12 iPhone leads before the fix and 11 of 12 after. The 12th was past Meta's 7-day window. The demo uses sample data with the same numbers.</p></div><div class="qa"><h3>Does it leave anything behind?</h3><p>Only npx's usual cache. No tracking.</p></div>
+    <div class="qa"><h3>What runs?</h3><p><a href="https://github.com/edison-martin/edisonmartin/blob/main/CASE.md">CASE.md</a>, then read-only <code>npx edisonmartin tool …</code> commands. Code checks the answer. Your agent asks first.</p></div><div class="qa"><h3>Is it safe?</h3><p>One file, no dependencies. <a href="https://github.com/edison-martin/edisonmartin">Source on GitHub</a>. Offline except <code>--live</code>.</p></div><div class="qa"><h3>Is the case real?</h3><p>Yes. 3 of 12 iPhone leads credited before my fix, 11 of 12 after. The demo uses sample data with the same numbers.</p></div><div class="qa"><h3>Anything left behind?</h3><p>npx's cache. No tracking.</p></div>
   </section>
 
   </main>
