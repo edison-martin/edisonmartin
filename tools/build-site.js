@@ -73,7 +73,12 @@ const html = `<!DOCTYPE html>
 :root[data-skin=dim]{color-scheme:dark !important;--bg:#15202b;--ink:#e7e9ea;--mute:#8b98a5;--line:#2f3b47;--slab:#0f1820;--slab-ink:#e7e9ea;--slab-mute:#8b98a5;--slab-line:#2f3b47;--slab-dot:#3a4856;--slab-shadow:rgba(0,0,0,.45)}
 :root[data-skin=black]{color-scheme:dark !important;--bg:#000000;--ink:#f5f5f5;--mute:#9a9a9a;--line:#222222;--slab:#0b0b0b;--slab-ink:#ededed;--slab-mute:#8a8a8a;--slab-line:#222222;--slab-dot:#333333;--slab-shadow:rgba(0,0,0,.6)}
 *{box-sizing:border-box;min-width:0}
-.theming,.theming *{transition:background-color .3s ease,color .3s ease,border-color .3s ease,box-shadow .3s ease}
+/* Text colour fades once per element that sets it; children inherit the animating value. Giving every element its own colour
+   transition made inherited text (name, command, terminal) restart its fade at each nesting level and lag behind. */
+.theming *{transition:background-color .3s ease,border-color .3s ease,box-shadow .3s ease}
+.theming :is(body,.offer,nav a,.note,.term,.bar span,.term .p,.term .m,.term .sel,.back a,.tg dd,.theme>button,.menu p,.menu button,.step p,.qa p,.client,.figl,.case ul,.proj span,footer){transition:background-color .3s ease,color .3s ease,border-color .3s ease,box-shadow .3s ease}
+.theming .cmd code::before,.theming .case summary::before{transition:color .3s ease}
+/* Only rules that set their own colour fade it (keep this list in step with them); never a (color:inherit). */
 html{scroll-padding-top:72px;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-underline-offset:3px}
