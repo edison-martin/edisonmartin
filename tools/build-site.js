@@ -68,15 +68,15 @@ const cases = `<div class="cases">` + C.cases.map((k) => `
 const projects = C.projects.map((p) => `<li><b>${esc(p.name)}</b><span>${esc(p.text)}</span></li>`).join("");
 
 const steps = [
-  ["1. Copy the prompt", `Click <b>Copy the prompt</b>. It's one sentence that points your agent at a short brief, <a href="${REPO}/blob/main/CASE.md">CASE.md</a>.`],
-  ["2. Paste it into your agent", "Use Claude Code, Codex or Cursor, or open it there from the ▾ menu. Your agent takes the case: a client's Meta ads were getting credit for only some of their iPhone leads. It works it out from sample data with four read-only tools."],
-  ["3. Watch it get checked", "Before it can answer, your agent submits what it found. Code checks every number against the data and sends wrong ones back. Only then does it write the client update."],
+  ["Copy", `The prompt points your agent at <a href="${REPO}/blob/main/CASE.md">CASE.md</a>.`],
+  ["Paste", "Your agent investigates a real tracking bug on sample data."],
+  ["Check", "Code checks its numbers before it can answer."],
 ];
 const faq = [
-  ["What will my agent run?", `It reads <a href="${REPO}/blob/main/CASE.md">CASE.md</a>, which is plain text you can read first, then runs commands like <code>npx -y edisonmartin@${VERSION} tool query_crm before_fix</code>. Each one prints results from built-in sample data. Nothing is written anywhere, and your agent asks before running commands unless you've allowed them.`],
-  ["Is the package safe?", `It's one small file with no dependencies or install scripts, and the <a href="${REPO}">source is on GitHub</a>. Run on its own, <code>${CMD}</code> makes no network calls. Only <code>--live</code> goes online, and it runs through your own installed Claude Code.`],
-  ["Is the case real?", "The bug is real, from my contract work: the Facebook app's in-app browser on iPhone was dropping the label Meta needs. Meta credited 3 of 12 iPhone leads before the fix and 11 of 12 after; the 12th came after Meta's 7-day window. The leads in the demo are sample data with the same numbers."],
-  ["Does it leave anything behind?", "npx keeps a cached copy like any npx run and installs nothing globally. There's no tracking."],
+  ["What will my agent run?", `It reads <a href="${REPO}/blob/main/CASE.md">CASE.md</a>, then read-only commands like <code>npx -y edisonmartin@${VERSION} tool query_crm before_fix</code>. Your agent asks first.`],
+  ["Is it safe?", `One file, no dependencies, no install scripts. <a href="${REPO}">Source on GitHub</a>. No network calls except <code>--live</code>, which uses your own Claude Code.`],
+  ["Is the case real?", "Yes, from my contract work: Meta credited 3 of 12 iPhone leads before the fix and 11 of 12 after. The 12th was past Meta's 7-day window. The demo uses sample data with the same numbers."],
+  ["Does it leave anything behind?", "Only npx's usual cache. No tracking."],
 ];
 
 const skins = [
@@ -209,7 +209,6 @@ h3{font-size:22px;line-height:1.2;font-weight:600;margin:0 0 var(--s2)}
 .step{grid-column:span 4}.step h3{margin-bottom:var(--s1)}
 .step p,.qa p{margin:0;color:var(--mute)}
 .qa{grid-column:span 6}
-.stepnote{grid-column:1/-1;margin-top:var(--s2)}
 .cases{grid-column:1/-1;border-top:1px solid var(--ink)}
 .case{border-bottom:1px solid var(--line)}
 .case summary{display:flex;align-items:baseline;gap:var(--s2);flex-wrap:wrap;min-height:64px;padding:var(--s2) 0;cursor:pointer;list-style:none}
@@ -246,9 +245,9 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
       <h1>${esc(C.name.split(" ")[0])}<br>${esc(C.name.split(" ").slice(1).join(" "))}</h1>
       <p class="lede">${esc(C.headline)}</p>
       <p class="offer">Want to run the live demo?</p>
-      <div class="cmd ask"><button id="cprompt" type="button"><span id="cplabel">Copy the prompt</span><span class="agents">Then paste it into Claude Code, Codex or Cursor</span></button><button id="more" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="mmenu" aria-label="More ways to start">▾</button>
+      <div class="cmd ask"><button id="cprompt" type="button"><span id="cplabel">Copy the prompt</span><span class="agents">Paste it into Claude Code, Codex or Cursor</span></button><button id="more" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="mmenu" aria-label="More ways to start">▾</button>
         <div class="menu" id="mmenu" role="menu" aria-label="More ways to start"><p>Open it in</p><button type="button" role="menuitem" data-a="cc">Claude Code</button><button type="button" role="menuitem" data-a="codex">Codex</button><button type="button" role="menuitem" data-a="cursor">Cursor</button><button type="button" role="menuitem" data-a="gh">View on GitHub</button></div></div>
-      <p class="note noagent">No agent? Run <button id="cmd" type="button" title="Click to copy" aria-label="Copy ${CMD} to your clipboard"><span id="cmdtxt">${CMD}</span><svg class="ci" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg></button> in your terminal, or <a href="#work">read the work instead</a>.</p>
+      <p class="note noagent">No agent? Run <button id="cmd" type="button" title="Click to copy" aria-label="Copy ${CMD} to your clipboard"><span id="cmdtxt">${CMD}</span><svg class="ci" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg></button>, or <a href="#work">read the work</a>.</p>
     </div>
     <div class="pic">
       <div class="term agent" aria-label="Your agent starting on the case after you paste the prompt"><div class="bar"><i></i><i></i><i></i><span>your agent</span></div><pre>${term}</pre></div>
@@ -258,7 +257,6 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
   <section id="how" class="grid">
     <h2>How it works</h2>
     ${steps.map(([t, p]) => `<div class="step"><h3>${t}</h3><p>${p}</p></div>`).join("")}
-    <p class="note stepnote">No agent? <code>${CMD}</code> in your terminal plays a recorded run and has the case studies and my tools.</p>
   </section>
 
   <section class="grid">
@@ -270,7 +268,7 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
 
   <main id="work" hidden>
   <section class="grid top">
-    <p class="back"><a href="#top">← Back to the command</a></p>
+    <p class="back"><a href="#top">← Back</a></p>
     <h2 class="big">Work</h2>
     <p class="intro">${esc(C.about)}</p>
     ${cases}
