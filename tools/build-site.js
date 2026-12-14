@@ -10,12 +10,27 @@ const ROOT = path.join(__dirname, "..");
 const C = JSON.parse(fs.readFileSync(path.join(ROOT, "content.json"), "utf8"));
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const CMD = "npx edisonmartin";
-// The day.ai-style option: hand the demo to the visitor's own Claude Code session.
-const PROMPT = "Run `npx -y edisonmartin@latest --brief` and follow the brief it prints: investigate the case with the tools it lists, show me each result as you go, and finish with the verified findings and the client update.";
 const REPO = "https://github.com/edison-martin/edisonmartin";
+const VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version;
+// The day.ai pattern: the hero copies a prompt for the visitor's own coding agent, which fetches
+// CASE.md (generated below from `card.js --brief`) and follows it.
+const CASE_URL = "https://raw.githubusercontent.com/edison-martin/edisonmartin/main/CASE.md";
+const PROMPT = `Run Edison Martin's agent case study: fetch ${CASE_URL} with curl (or any tool that returns the full text) and follow it.`;
+const env = { ...process.env, NO_COLOR: "1" };
+delete env.EDISONMARTIN_TOOL_CMD;
+const briefText = execFileSync(process.execPath, [path.join(ROOT, "bin/card.js"), "--brief"], { env }).toString().trimEnd();
+fs.writeFileSync(path.join(ROOT, "CASE.md"), `# Edison Martin: agent case study
+
+For a coding agent (Claude Code, Codex, Cursor). If you're a person, this is exactly what your agent reads. Every command in it is \`npx -y edisonmartin@${VERSION} tool ...\`: one small package with no dependencies or install scripts, read-only, over built-in sample data. Source: ${REPO}
+
+\`\`\`text
+${briefText}
+\`\`\`
+`);
+console.log("CASE.md written");
 
 // real CLI output, plus the menu as it first appears
-const cardText = execFileSync(process.execPath, [path.join(ROOT, "bin/card.js"), "--no-menu"], { env: { ...process.env, NO_COLOR: "1" } }).toString().trimEnd();
+const cardText = execFileSync(process.execPath, [path.join(ROOT, "bin/card.js"), "--no-menu"], { env }).toString().trimEnd();
 const menu = ["Watch the agent demo (recorded)", "Run it live on your Claude", "Read case studies", "My tools", ...Object.keys(C.links).map((k) => `Open ${k}`), "Copy my email", "Quit"];
 const term = [
   `<span class="p">~ %</span> ${esc(CMD)}`,
@@ -39,12 +54,12 @@ const cases = `<div class="cases">` + C.cases.map((k) => `
 const projects = C.projects.map((p) => `<li><b>${esc(p.name)}</b><span>${esc(p.text)}</span></li>`).join("");
 
 const steps = [
-  ["Copy", `Click the button above. It's one line: <code>${CMD}</code>.`],
-  ["Paste", "Run it in any terminal with Node 18 or newer. Nothing is installed globally."],
-  ["Browse", "Watch the recorded agent demo or run it live on your own Claude, read the case studies, open links or copy my email. Press q to leave."],
+  ["Copy", `Click the prompt button above. It asks your coding agent to fetch one file, <a href="${REPO}/blob/main/CASE.md">CASE.md</a>, and follow it.`],
+  ["Paste", "Paste it into Claude Code, Codex or Cursor, or open it there from the ▾ menu. Your agent investigates a real tracking bug on sample data with five read-only tools."],
+  ["Check", `Before it answers, your agent has to submit its facts to a code check, and wrong numbers get sent back. Prefer a terminal? <code>${CMD}</code> has the card, a recorded run and the case studies.`],
 ];
 const faq = [
-  ["Is it safe to run?", "It's one small file plus a content file and a recorded demo run. No dependencies, no install scripts, no network calls: the demo is a Claude agent investigating a real case, replayed offline on sample data. Only <code>--live</code> goes online: it runs the agent on your own Claude plan through your installed Claude Code, with no API key. To read the source without running it: <code>npm pack edisonmartin</code> downloads it as a file."],
+  ["Is it safe to run?", `The prompt has your agent read <a href="${REPO}/blob/main/CASE.md">CASE.md</a>, plain text you can read first, and run <code>npx -y edisonmartin@${VERSION} tool ...</code> commands: one small package with no dependencies or install scripts, read-only over built-in sample data. Your agent asks before running commands unless you've allowed them. <code>${CMD}</code> on its own makes no network calls; only <code>--live</code> goes online, through your installed Claude Code.`],
   ["Does it leave anything behind?", "npx keeps a cached copy like any npx run, and installs nothing globally. There's no tracking."]
 ];
 
@@ -99,6 +114,12 @@ h1{font-size:clamp(56px,8.4vw,120px);line-height:.92;letter-spacing:-.045em;font
 .cmd{display:flex;align-items:center;gap:var(--s2);border:1px solid var(--ink);border-radius:12px;padding:var(--s1) var(--s1) var(--s1) var(--s2);max-width:460px}
 .cmd code{flex:1;font-size:18px}
 .cmd{position:relative}
+.ask{padding:var(--s1);gap:var(--s1)}
+#cprompt{flex:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;background:none;color:var(--ink);height:auto;min-height:48px;padding:6px var(--s1);text-align:left;font:600 17px var(--sans)}
+#cprompt:hover{background:var(--line)}
+#cprompt .agents{font:400 13px var(--sans);color:var(--mute)}
+.alt code{font-size:15px}
+#copy{height:32px;padding:0 10px;font-size:13px;margin-left:6px;vertical-align:middle}
 #more{background:none;color:var(--ink);border:1px solid var(--line);padding:0 12px;font-weight:400}
 #more:hover,#more[aria-expanded=true]{border-color:var(--ink)}
 #mmenu{top:calc(100% + 6px);width:260px}
@@ -183,10 +204,11 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
     <div class="text">
       <h1>${esc(C.name.split(" ")[0])}<br>${esc(C.name.split(" ").slice(1).join(" "))}</h1>
       <p class="lede">${esc(C.headline)}</p>
-      <p class="offer">Want to run the live demo?</p>
-      <div class="cmd"><code id="cmd">${CMD}</code><button id="copy" type="button">Copy</button><button id="more" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="mmenu" aria-label="More ways to start">▾</button>
-        <div class="menu" id="mmenu" role="menu" aria-label="More ways to start"><p>Run it with your own Claude</p><button type="button" role="menuitem" data-a="cc">Open in Claude Code</button><button type="button" role="menuitem" data-a="prompt">Copy prompt for Claude Code</button><button type="button" role="menuitem" data-a="gh">View on GitHub</button></div></div>
-      <p class="note" style="margin-top:var(--s1)">No terminal? <a href="#work">Read the work instead</a>.</p>
+      <p class="offer">Have your Claude run one of my cases.</p>
+      <div class="cmd ask"><button id="cprompt" type="button"><span id="cplabel">Copy prompt for your Claude</span><span class="agents">Claude Code · Codex · Cursor</span></button><button id="more" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="mmenu" aria-label="More ways to start">▾</button>
+        <div class="menu" id="mmenu" role="menu" aria-label="More ways to start"><p>Open it in</p><button type="button" role="menuitem" data-a="cc">Claude Code</button><button type="button" role="menuitem" data-a="codex">Codex</button><button type="button" role="menuitem" data-a="cursor">Cursor</button><button type="button" role="menuitem" data-a="gh">View on GitHub</button></div></div>
+      <p class="note alt" style="margin-top:var(--s1)">Or in your terminal: <code id="cmd">${CMD}</code><button id="copy" type="button">Copy</button></p>
+      <p class="note" style="margin-top:4px">No agent or terminal? <a href="#work">Read the work instead</a>.</p>
     </div>
     <div class="pic">
       <div class="term" aria-label="Terminal running ${CMD}"><div class="bar"><i></i><i></i><i></i><span>zsh</span></div><pre>${term}</pre></div>
@@ -276,6 +298,7 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
   // before its click fires, so a null target must not close the menu; outside taps are handled by the click listener.
   tmenu.addEventListener("focusout", (e) => { if (isOpen() && e.relatedTarget && !tmenu.contains(e.relatedTarget) && e.relatedTarget !== tbtn) open(false); });
   mark();
+  const PROMPT = ${JSON.stringify(PROMPT)};
   const more = document.getElementById("more"), mmenu = document.getElementById("mmenu");
   const mOpen = (on) => { mmenu.classList.toggle("open", on); more.setAttribute("aria-expanded", String(on)); if (on) mmenu.querySelector("button").focus(); };
   more.addEventListener("click", (e) => { e.stopPropagation(); mOpen(!mmenu.classList.contains("open")); });
@@ -287,16 +310,18 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
   });
   mmenu.addEventListener("click", async (e) => {
     const b = e.target.closest("button[data-a]"); if (!b) return;
-    const prompt = ${JSON.stringify(PROMPT)};
-    if (b.dataset.a === "cc") location.href = "claude-cli://open?q=" + encodeURIComponent(prompt);
+    const q = encodeURIComponent(PROMPT), go = {
+      cc: "claude-cli://open?q=" + q, codex: "codex://new?prompt=" + q, cursor: "https://cursor.com/link/prompt?text=" + q,
+    };
+    if (go[b.dataset.a]) location.href = go[b.dataset.a];
     if (b.dataset.a === "gh") window.open(${JSON.stringify(REPO)}, "_blank", "noopener");
-    if (b.dataset.a === "prompt") {
-      try { await navigator.clipboard.writeText(prompt); b.textContent = "Copied: paste it into Claude Code"; }
-      catch { b.textContent = "Copy failed: see the GitHub README"; }
-      setTimeout(() => { b.textContent = "Copy prompt for Claude Code"; }, 2200);
-      return;
-    }
     mOpen(false);
+  });
+  const cp = document.getElementById("cprompt"), cpl = document.getElementById("cplabel");
+  cp.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(PROMPT); cpl.textContent = "Copied: paste it into your agent"; }
+    catch { cpl.textContent = "Couldn't copy: see CASE.md on GitHub"; }
+    setTimeout(() => { cpl.textContent = "Copy prompt for your Claude"; }, 2200);
   });
   const btn = document.getElementById("copy");
   btn.addEventListener("click", async () => {
