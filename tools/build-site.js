@@ -71,7 +71,7 @@ const projects = C.projects.map((p) => `<li><b>${esc(p.name)}</b><span>${esc(p.t
 const faq = [
   ["What runs?", `<a href="${REPO}/blob/main/CASE.md">CASE.md</a>, then read-only <code>npx edisonmartin tool …</code> commands. Code checks the answer. Your agent asks first.`],
   ["Is it safe?", `One file, no dependencies. <a href="${REPO}">Source on GitHub</a>. Offline except <code>--live</code>.`],
-  ["Is the case real?", "Yes. 3 of 12 iPhone leads credited before my fix, 11 of 12 after. The demo uses sample data with the same numbers."],
+  ["Is the case real?", "Yes, from my contract work. The demo uses sample data."],
   ["Anything left behind?", "npx's cache. No tracking."],
 ];
 
