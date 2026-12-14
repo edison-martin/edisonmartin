@@ -1,0 +1,134 @@
+{
+  "name": "Edison Martin",
+  "headline": "I connect systems and make sure the data arrives.",
+  "role": "Data integrations and automation",
+  "location": "Orange County, CA · open to remote",
+  "about": "I build the pipelines between CRMs, ad platforms and APIs, then prove they work by reading the data back. Most recently a marketing technology contractor at GoldenComm, a digital agency.",
+  "looking_for": "Forward-deployed, implementation and solutions engineering roles.",
+  "links": {
+    "github": "https://github.com/edison-martin",
+    "linkedin": "https://www.linkedin.com/in/edison-m-b54323b6/"
+  },
+  "email": "edisonmartin@gmail.com",
+  "cases": [
+    {
+      "id": "crm-to-meta",
+      "title": "Hourly CRM-to-API pipeline, with a backfill",
+      "client": "Insurance lead-gen site",
+      "summary": "Built an hourly n8n job that sends each Salesforce lead to Meta's Conversions API, then backfilled the week it had missed: all 28 records were accepted by the API.",
+      "points": [
+        "Sent emails and phone numbers hashed (SHA-256), and flagged raw personal data being stored in the workflow logs.",
+        "Found Salesforce cutting browser data at 255 characters, widened the field to 1,000 and updated the sender.",
+        "Traced records losing their tracking data to the Facebook in-app browser on iPhone and fixed it: 3 of 12 matched before, 11 of 12 after."
+      ]
+    },
+    {
+      "id": "signal-central",
+      "title": "Signal Central: a telemetry dashboard across 7 data sources",
+      "client": "Agency-wide, 5 ad clients",
+      "summary": "Built a daily check of ad-platform lead counts against the CRM for every client: 62 checks across 5 clients and 7 data sources.",
+      "points": [
+        "Flags swings of 30% or more, lists what needs attention worst-first, and re-raises unresolved issues after 7 days.",
+        "An account manager ran weekly client reporting from my daily CRM-vs-platform report sheets.",
+        "Fixed the tracker so a switched-off sender can't show as healthy, and routed 26 of 27 n8n workflows with an error workflow to alerts."
+      ]
+    },
+    {
+      "id": "live-funnel",
+      "title": "The Live Funnel: a client-facing funnel analytics dashboard",
+      "client": "Debt-relief company",
+      "summary": "Built a dashboard in n8n that pulls from the ActiveCampaign and Everflow APIs every 20 minutes to show where applicants drop off across 6 steps, with partner and date filters and email open rates for each step. No personal data: contact IDs only.",
+      "points": [
+        "Added a 15-minute health check: 470 applicants with 0 differences between test and production, then 0 errors on 510 after raising data limits.",
+        "Answered the client's question with data: 24 of 42 real applicants stopped before personal details, and anyone who continued did so within about 72 seconds, so email timing wasn't the problem.",
+        "Built to the account lead's spec and presented to the client."
+      ]
+    },
+    {
+      "id": "debt-radar",
+      "title": "Debt Relief Radar: a daily, client-facing ranked feed, with its own evaluation",
+      "client": "Debt-relief company",
+      "summary": "Created a daily email that ranked public posts from people asking for debt help, so the founder could reply to them.",
+      "points": [
+        "Measured the ranking instead of trusting it: precision@10, how many of the top 10 were actually relevant.",
+        "Deterministic checks plus an AI judge with an editable rubric."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "AI setup on a Mac mini",
+      "text": "Local Qwen models handle the bulk work, Claude Code reviews it, and I approve every result over Discord before it ships. It runs around the clock."
+    },
+    {
+      "name": "Remote operations",
+      "text": "I run the Mac mini over SSH, Tailscale and tmux from my laptop or phone, with sessions that survive dropped connections."
+    },
+    {
+      "name": "Magic Flow",
+      "text": "A Mac app built on the open-source Jitouch: draw letters on a Magic Mouse to run actions. Three releases, each with an installer and a checksum."
+    }
+  ],
+  "tools": [
+    {
+      "group": "Automation and integration",
+      "items": [
+        [
+          "n8n",
+          "schedules, webhooks, Code nodes, error workflows, REST deploys"
+        ],
+        [
+          "REST APIs and webhooks",
+          "Meta, Google Ads, OpenAI, TikTok, Salesforce, GTM"
+        ]
+      ]
+    },
+    {
+      "group": "Data",
+      "items": [
+        [
+          "Postgres",
+          "lead-scoring pipeline"
+        ],
+        [
+          "SQL",
+          "Postgres, Salesforce SOQL and Google Ads GAQL, for pulling and reconciling lead and conversion data"
+        ]
+      ]
+    },
+    {
+      "group": "Code and infrastructure",
+      "items": [
+        [
+          "Python",
+          "scripts and CLIs"
+        ],
+        [
+          "Docker and Playwright",
+          "a headless-browser scanner run daily"
+        ],
+        [
+          "Git and pull requests",
+          "merged fixes into a shared scanner"
+        ]
+      ]
+    },
+    {
+      "group": "AI",
+      "items": [
+        [
+          "Claude Code",
+          "skills, hooks, subagents, review steps"
+        ],
+        [
+          "MCP servers",
+          "set up, connected and governed"
+        ],
+        [
+          "OpenAI API and local models",
+          "classification; Ollama and Qwen"
+        ]
+      ]
+    }
+  ]
+}
