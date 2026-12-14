@@ -33,14 +33,26 @@ ${briefText}
 console.log("CASE.md written");
 
 // real CLI output, plus the menu as it first appears
-const cardText = execFileSync(process.execPath, [path.join(ROOT, "bin/card.js"), "--no-menu"], { env }).toString().trimEnd();
-const menu = ["Watch the agent demo (recorded)", "Run it live on your Claude", "Read case studies", "My tools", ...Object.keys(C.links).map((k) => `Open ${k}`), "Copy my email", "Quit"];
-const term = [
-  `<span class="p">~ %</span> ${esc(CMD)}`,
-  esc(cardText),
-  `<span class="m">↑/↓ to move, enter to pick, q to quit</span>`,
-  ...menu.map((m, i) => (i === 0 ? `<span class="sel">› ${esc(m)}</span>` : `  ${esc(m)}`)),
-].join("\n");
+// The hero window: what a visitor's agent does with the prompt, taken from the recorded run (`--demo`).
+const demoOut = execFileSync(process.execPath, [path.join(ROOT, "bin/card.js"), "--demo"], { env }).toString().split("\n");
+const calls = [];
+for (let n = 0; n < demoOut.length; n++) {
+  const m = /^  → (\w+)\((.*)\)$/.exec(demoOut[n]);
+  if (!m) continue;
+  const res = [];
+  while (/^ {6}\S/.test(demoOut[n + 1] || "")) res.push(demoOut[++n].trim());
+  calls.push({ name: m[1], args: m[2], result: res.join(" ") });
+}
+const updAt = demoOut.findIndex((l) => /^  Client update:/.test(l));
+const update = demoOut.slice(updAt, demoOut.indexOf("", updAt)).map((l) => l.trim()).join(" ").replace(/^Client update:\s*/, "");
+const before = calls.filter((c) => c.args.includes("before_fix")), submit = calls.find((c) => c.name === "submit_findings");
+const rest = calls.length - before.length - 1;
+const call = (c) => `<span class="sel">→</span> <span class="fn">${esc(c.name)}(${esc(c.args)})</span><span class="res m">${esc(c.result)}</span>`;
+const term = `<span class="you">you ›</span> ${esc(PROMPT)}\n\n` +
+  before.map(call).join("") +
+  `<span class="res m">… ${rest} more checks on the week after the fix</span>` +
+  `<span class="sel">→</span> <span class="fn">submit_findings(12 facts)</span><span class="res ok">${esc(submit.result)}</span>` +
+  `\n<b>Client update:</b> ${esc(update)}`;
 
 const linkName = { linkedin: "LinkedIn", youtube: "YouTube", github: "GitHub" };
 const links = Object.entries(C.links).map(([k, v]) => `<a href="${esc(v)}">${linkName[k] || esc(k)}</a>`).join("");
@@ -148,6 +160,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 .bar span{margin-left:auto;margin-right:auto;font:13px var(--mono);color:var(--slab-mute);transform:translateX(-26px)}
 .term pre{margin:0;padding:var(--s3);font:clamp(11px,1.12vw,14px)/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;overflow-x:auto}
 .term .p,.term .m{color:var(--slab-mute)}.term .sel{color:var(--accent)}
+.term.agent pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(11px,1vw,13.5px)}
+.term .res{display:block;padding-left:2ch}
+.term .you{color:var(--accent);font-weight:600}.term .fn{color:var(--slab-ink);font-weight:500}.term .ok{color:#15803d;font-weight:500}
+@media(prefers-color-scheme:dark){.term .ok{color:#4ade80}}
 section{padding:var(--s4) 0;border-top:1px solid var(--line)}
 section.top{border-top:0;padding-top:var(--s3)}
 nav b a{text-decoration:none;color:var(--ink);font-size:17px}
@@ -204,7 +220,7 @@ h3{font-size:22px;line-height:1.2;font-weight:600;margin:0 0 var(--s2)}
 .contact{grid-column:span 5;display:grid;gap:var(--s1);align-content:start}
 .contact a{font-size:20px}
 footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid var(--line)}
-@media(max-width:900px){.grid{column-gap:var(--s1)}.case summary{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:var(--s1);row-gap:4px}.case summary .client{grid-column:2}nav{gap:var(--s2)}.term pre{padding:var(--s2);font-size:clamp(7px,calc((100vw - 68px) / 37.6),12px)}.tg{grid-column:span 6}.intro{grid-column:1/-1}.grid>*,.hero .text,.hero .pic,.step,.qa,.case,.now,.contact{grid-column:1/-1}.proj{grid-template-columns:minmax(0,1fr)}nav a.hide{display:none}}
+@media(max-width:900px){.grid{column-gap:var(--s1)}.case summary{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:var(--s1);row-gap:4px}.case summary .client{grid-column:2}nav{gap:var(--s2)}.term pre{padding:var(--s2);font-size:clamp(7px,calc((100vw - 68px) / 37.6),12px)}.term.agent pre{font-size:11.5px}.tg{grid-column:span 6}.intro{grid-column:1/-1}.grid>*,.hero .text,.hero .pic,.step,.qa,.case,.now,.contact{grid-column:1/-1}.proj{grid-template-columns:minmax(0,1fr)}nav a.hide{display:none}}
 @media(max-width:400px){nav{gap:12px}nav a,.theme>button{font-size:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -220,12 +236,12 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
       <h1>${esc(C.name.split(" ")[0])}<br>${esc(C.name.split(" ").slice(1).join(" "))}</h1>
       <p class="lede">${esc(C.headline)}</p>
       <p class="offer">Want to run the live demo?</p>
-      <div class="cmd ask"><button id="cprompt" type="button"><span id="cplabel">Copy prompt for your agent</span><span class="agents">Claude Code · Codex · Cursor</span></button><button id="more" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="mmenu" aria-label="More ways to start">▾</button>
+      <div class="cmd ask"><button id="cprompt" type="button"><span id="cplabel">Copy the prompt</span><span class="agents">Then paste it into Claude Code, Codex or Cursor</span></button><button id="more" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="mmenu" aria-label="More ways to start">▾</button>
         <div class="menu" id="mmenu" role="menu" aria-label="More ways to start"><p>Open it in</p><button type="button" role="menuitem" data-a="cc">Claude Code</button><button type="button" role="menuitem" data-a="codex">Codex</button><button type="button" role="menuitem" data-a="cursor">Cursor</button><p>Or</p><button type="button" role="menuitem" data-a="npx" id="npxitem">Copy terminal command</button><button type="button" role="menuitem" data-a="gh">View on GitHub</button></div></div>
       <p class="note" style="margin-top:var(--s1)">No agent? <a href="#work">Read the work instead</a>.</p>
     </div>
     <div class="pic">
-      <div class="term" aria-label="Terminal running ${CMD}"><div class="bar"><i></i><i></i><i></i><span>zsh</span></div><pre>${term}</pre></div>
+      <div class="term agent" aria-label="What your agent does with the prompt, from a recorded run"><div class="bar"><i></i><i></i><i></i><span>your agent · recorded run</span></div><pre>${term}</pre></div>
     </div>
   </header>
 
@@ -341,7 +357,7 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
   cp.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(PROMPT); cpl.textContent = "Copied: paste it into your agent"; }
     catch { cpl.textContent = "Couldn't copy: see CASE.md on GitHub"; }
-    setTimeout(() => { cpl.textContent = "Copy prompt for your agent"; }, 2200);
+    setTimeout(() => { cpl.textContent = "Copy the prompt"; }, 2200);
   });
 }
 </script>

@@ -380,9 +380,11 @@ async function live(recordTo) {
     const run = await runLive((e) => console.log(renderEvent(e)));
     console.log(demoFooter(run, true));
     if (recordTo) require("node:fs").writeFileSync(recordTo, JSON.stringify(run, null, 2) + "\n");
+    return true;
   } catch (e) {
     console.log(orange("  " + e.message));
     process.exitCode = 1;
+    return false;
   }
 }
 
@@ -399,19 +401,18 @@ function hasClaude() {
 }
 
 function menu() {
+  const canLive = hasClaude();
   const main = [
-    { label: "Watch the agent demo (recorded)", act: async () => {
+    // One demo item: live on the visitor's Claude Code when it's installed, else the recorded run.
+    { label: canLive ? `Run the agent demo ${dim("(live on your Claude)")}` : `Watch the agent demo ${dim("(recorded)")}`, act: async () => {
       busy = true; skipping = false; shown = "";
       if (drawn) process.stdout.write(`\x1b[${drawn}A\x1b[0J`);
-      await replay(() => skipping);
+      if (!canLive || !(await live(null))) {
+        if (canLive) { process.exitCode = 0; console.log(dim("  Showing the recorded run instead.\n")); }
+        await replay(() => skipping);
+      }
       busy = false; drawn = 0; return "";
     } },
-    ...(hasClaude() ? [{ label: `Run it live on your Claude ${dim("(uses Claude Code)")}`, act: async () => {
-      busy = true; shown = "";
-      if (drawn) process.stdout.write(`\x1b[${drawn}A\x1b[0J`);
-      await live(null);
-      busy = false; drawn = 0; return "";
-    } }] : []),
     { label: "Read case studies", act: () => (view = "cases", i = 0, shown = "", "") },
     { label: "My tools", act: () => (shown = toolsText(), "") },
     ...Object.entries(ME.links).map(([k, v]) => ({
