@@ -53,13 +53,20 @@
         "Measured the ranking instead of trusting it: precision@10, how many of the top 10 were actually relevant.",
         "Deterministic checks plus an AI judge with an editable rubric."
       ]
+    },
+    {
+      "id": "idea-studio",
+      "title": "Idea Studio: a cross-model AI studio on a Mac mini",
+      "client": "Personal project",
+      "summary": "A local Qwen model scouts ideas and builds them for $0. Claude writes the spec and the test script, reviews the result, and takes over after two failed tries.",
+      "points": [
+        "One $0.22 Claude review caught 3 bugs the tests missed.",
+        "A Qwen build passed in 111 seconds for $0, and 26 of 26 flow tests passed.",
+        "The sandbox blocked internet access and a planted secret, and spending is capped at $25 a day."
+      ]
     }
   ],
   "projects": [
-    {
-      "name": "AI setup on a Mac mini",
-      "text": "Local Qwen models handle the bulk work, Claude Code reviews it, and I approve every result over Discord before it ships."
-    },
     {
       "name": "Remote operations",
       "text": "I run the Mac mini over SSH, Tailscale and tmux from my laptop or phone, with sessions that survive dropped connections."

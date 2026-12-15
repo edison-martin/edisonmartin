@@ -142,7 +142,6 @@ h3{font-size:22px;line-height:1.2;font-weight:600;margin:0 0 var(--s2)}
 .step{grid-column:span 4}.step h3{margin-bottom:var(--s1)}
 .step p,.qa p{margin:0;color:var(--mute)}
 .qa{grid-column:span 6}
-.studio{grid-column:1/-1;max-width:760px;font-size:19px;line-height:1.5;color:var(--mute)}.studio b{color:var(--ink);font-weight:600}
 .cases{grid-column:1/-1;border-top:1px solid var(--ink)}
 .case{border-bottom:1px solid var(--line)}
 .case summary{display:flex;align-items:baseline;gap:var(--s2);flex-wrap:wrap;min-height:64px;padding:var(--s2) 0;cursor:pointer;list-style:none}
@@ -190,11 +189,6 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
   </header>
 
 
-  <section id="studio" class="grid">
-    <h2>Idea Studio</h2>
-    <p class="studio">My AI studio on a Mac mini. A local Qwen model scouts ideas and builds them for $0. Claude writes the spec and the test script, reviews the result, and takes over after two failed tries. <b>One $0.22 Claude review caught 3 bugs the tests missed.</b> An engineering hiring team asked me to walk them through it.</p>
-  </section>
-
   <section id="faq" class="grid">
     <h2>Before you run it</h2>
     <div class="qa"><h3>What runs?</h3><p><a href="https://github.com/edison-martin/edisonmartin/blob/main/CASE.md">CASE.md</a>, then read-only <code>npx edisonmartin tool …</code> commands. Code checks the answer. Your agent asks first.</p></div><div class="qa"><h3>Is it safe?</h3><p>One file, no dependencies. <a href="https://github.com/edison-martin/edisonmartin">Source on GitHub</a>. Offline except <code>--live</code>.</p></div><div class="qa"><h3>Is the case real?</h3><p>Yes, from my contract work. The demo uses sample data.</p></div><div class="qa"><h3>Anything left behind?</h3><p>npx's cache. No tracking.</p></div>
@@ -231,6 +225,12 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
         <div class="cb">
         <p>Created a daily email that ranked public posts from people asking for debt help, so the founder could reply to them.</p>
         <ul><li>Measured the ranking instead of trusting it: precision@10, how many of the top 10 were actually relevant.</li><li>Deterministic checks plus an AI judge with an editable rubric.</li></ul></div>
+      </details>
+      <details class="case">
+        <summary><span class="ct">Idea Studio: a cross-model AI studio on a Mac mini</span><span class="client">Personal project</span></summary>
+        <div class="cb">
+        <p>A local Qwen model scouts ideas and builds them for $0. Claude writes the spec and the test script, reviews the result, and takes over after two failed tries.</p>
+        <ul><li>One $0.22 Claude review caught 3 bugs the tests missed.</li><li>A Qwen build passed in 111 seconds for $0, and 26 of 26 flow tests passed.</li><li>The sandbox blocked internet access and a planted secret, and spending is capped at $25 a day.</li></ul></div>
       </details></div>
   </section>
 
@@ -241,7 +241,7 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
 
   <section class="grid">
     <h2>Things I've built for myself</h2>
-    <ul class="proj"><li><b>AI setup on a Mac mini</b><span>Local Qwen models handle the bulk work, Claude Code reviews it, and I approve every result over Discord before it ships.</span></li><li><b>Remote operations</b><span>I run the Mac mini over SSH, Tailscale and tmux from my laptop or phone, with sessions that survive dropped connections.</span></li><li><b>Magic Flow</b><span>A Mac app built on the open-source Jitouch: draw letters on a Magic Mouse to run actions. Three releases, each with an installer and a checksum.</span></li></ul>
+    <ul class="proj"><li><b>Remote operations</b><span>I run the Mac mini over SSH, Tailscale and tmux from my laptop or phone, with sessions that survive dropped connections.</span></li><li><b>Magic Flow</b><span>A Mac app built on the open-source Jitouch: draw letters on a Magic Mouse to run actions. Three releases, each with an installer and a checksum.</span></li></ul>
   </section>
 
   <section class="grid">
