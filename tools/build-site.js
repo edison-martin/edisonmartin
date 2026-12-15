@@ -174,7 +174,7 @@ h1{font-size:clamp(32px,3.4vw,44px);line-height:1.12;letter-spacing:-.022em;font
 .logo{width:16px;height:16px;flex:none}
 .logos{display:flex;align-items:center;gap:8px;color:var(--ink);flex:none}
 #mmenu .logo{width:18px;height:18px;color:var(--ink)}
-.cap{text-align:center;text-wrap:balance}
+.what{margin:0 0 var(--s2);max-width:460px;color:var(--mute);font-size:16px;line-height:1.45;text-wrap:pretty}
 .noagent{margin-top:var(--s1);line-height:2;font-size:12px !important;color:var(--mute)}
 #cmd{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 6px;margin:0 2px;vertical-align:middle;background:var(--line);color:var(--ink);border:1px solid transparent;border-radius:6px;font:400 11px ui-monospace,SFMono-Regular,Menlo,monospace;cursor:pointer;transition:border-color .15s ease,background-color .15s ease}
 #cmd:hover{border-color:var(--ink)}#cmd:active{transform:scale(.98)}
@@ -307,13 +307,13 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
     <div class="text">
       <h1>${esc(C.headline)}</h1>
       <p class="offer">Want to run the live demo?</p>
+      <p class="what">Your agent finds out why a client's ads were bringing in leads that never got counted.</p>
       <div class="cmd ask"><button id="cprompt" type="button"><svg class="ci" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg><span id="cplabel">Copy the prompt</span><span class="agents">Paste into Claude Code, Codex or Cursor</span></button><span class="logos" aria-hidden="true">${LOGO.cc}${LOGO.codex}${LOGO.cursor}</span><button id="more" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="mmenu" aria-label="More ways to start">▾</button>
         <div class="menu" id="mmenu" role="menu" aria-label="More ways to start"><p>Open it in</p><button type="button" role="menuitem" data-a="cc">${LOGO.cc}Claude Code</button><button type="button" role="menuitem" data-a="codex">${LOGO.codex}Codex</button><button type="button" role="menuitem" data-a="cursor">${LOGO.cursor}Cursor</button><button type="button" role="menuitem" data-a="gh">${LOGO.gh}View on GitHub</button></div></div>
       <p class="note noagent">No agent? Run <button id="cmd" type="button" title="Click to copy" aria-label="Copy ${CMD} to your clipboard"><svg class="ci" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg><span id="cmdtxt">${CMD}</span></button>, or <a href="#work">read the work</a>.</p>
     </div>
     <div class="pic">
       <div class="term agent" aria-label="Your agent starting on the case after you paste the prompt"><div class="bar"><i></i><i></i><i></i><span>your agent</span></div><pre>${term}</pre></div>
-      <p class="note cap">The case: a client's Meta ads only get credit for some of their iPhone leads.</p>
     </div>
   </header>
 
