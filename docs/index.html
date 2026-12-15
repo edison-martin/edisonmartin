@@ -111,7 +111,6 @@ section{padding:var(--s4) 0;border-top:1px solid var(--line)}
 section.top{border-top:0;padding-top:var(--s3)}
 nav b a{text-decoration:none;color:var(--ink);font-size:17px}
 .back{grid-column:1/-1;margin:0}.back a{color:var(--mute);text-decoration:none;font-size:15px}.back a:hover{color:var(--ink)}
-h2.big{font-size:clamp(56px,7vw,96px);letter-spacing:-.03em;margin:0}
 .tg{grid-column:span 3}.tg dl{margin:0}.tg dt{font-weight:600;margin-top:var(--s2)}.tg dd{margin:0;color:var(--mute)}
 .intro{grid-column:span 8;font-size:clamp(20px,2vw,24px);line-height:1.35;margin:0 0 var(--s3)}
 [hidden]{display:none!important}
@@ -197,10 +196,9 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
 
   </main>
 
-  <main id="work" hidden>
+  <main id="work" aria-label="Work" hidden>
   <section class="grid top">
     <p class="back"><a href="#top">← Back</a></p>
-    <h2 class="big">Work</h2>
     <p class="intro">I build the pipelines between CRMs, ad platforms and APIs, then prove they work by reading the data back. Most recently a marketing technology contractor at GoldenComm, a digital agency.</p>
     <div class="cases">
       <details class="case">
