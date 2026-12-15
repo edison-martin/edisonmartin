@@ -74,7 +74,7 @@
     },
     {
       "name": "Magic Flow",
-      "text": "A Mac app built on the open-source Jitouch: draw letters on a Magic Mouse to run actions. Three releases, each with an installer and a checksum."
+      "text": "Tap to click and pinch to zoom on a Magic Mouse, like a trackpad. Also draws letters to run actions. A Mac app built on the open-source Jitouch, with three releases."
     }
   ],
   "tools": [
