@@ -228,6 +228,7 @@ h3{font-size:22px;line-height:1.2;font-weight:600;margin:0 0 var(--s2)}
 .step{grid-column:span 4}.step h3{margin-bottom:var(--s1)}
 .step p,.qa p{margin:0;color:var(--mute)}
 .qa{grid-column:span 6}
+.studio{grid-column:1/-1;max-width:760px;font-size:19px;line-height:1.5;color:var(--mute)}.studio b{color:var(--ink);font-weight:600}
 .cases{grid-column:1/-1;border-top:1px solid var(--ink)}
 .case{border-bottom:1px solid var(--line)}
 .case summary{display:flex;align-items:baseline;gap:var(--s2);flex-wrap:wrap;min-height:64px;padding:var(--s2) 0;cursor:pointer;list-style:none}
@@ -273,6 +274,11 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
     </div>
   </header>
 
+
+  <section id="studio" class="grid">
+    <h2>Idea Studio</h2>
+    <p class="studio">My AI studio on a Mac mini. A local Qwen model scouts ideas and builds them for $0. Claude writes the spec and the test script, reviews the result, and takes over after two failed tries. <b>One $0.22 Claude review caught 3 bugs the tests missed.</b> An engineering hiring team asked me to walk them through it.</p>
+  </section>
 
   <section id="faq" class="grid">
     <h2>Before you run it</h2>

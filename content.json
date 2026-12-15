@@ -58,7 +58,7 @@
   "projects": [
     {
       "name": "AI setup on a Mac mini",
-      "text": "Local Qwen models handle the bulk work, Claude Code reviews it, and I approve every result over Discord before it ships. It runs around the clock."
+      "text": "Local Qwen models handle the bulk work, Claude Code reviews it, and I approve every result over Discord before it ships."
     },
     {
       "name": "Remote operations",
