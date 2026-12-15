@@ -82,7 +82,7 @@ const projects = C.projects.map((p) => `<li><b>${esc(p.name)}</b><span>${esc(p.t
 
 // ponytail: no "How it works" section; the hero box and the agent window already show it.
 const faq = [
-  ["What runs?", `<a href="${REPO}/blob/main/CASE.md">CASE.md</a>, then read-only <code>npx edisonmartin</code> commands. Code checks the facts.`],
+  ["What runs?", `<a href="${REPO}/blob/main/CASE.md">CASE.md</a>, then read-only <code>npx edisonmartin</code> commands.`],
   ["Is it safe?", `One file, no dependencies. <a href="${REPO}">Source on GitHub</a>. It sends nothing anywhere, unless you run the live demo, which uses your own Claude Code.`],
   ["Is the case real?", "Yes, from my contract work. The demo uses sample data."],
   ["Anything left behind?", "npx's cache. No tracking."],
