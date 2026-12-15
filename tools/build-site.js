@@ -83,12 +83,13 @@ const faq = [
   ["Anything left behind?", "npx's cache. No tracking."],
 ];
 
+// "black" is the saved key from when this theme was pure black; kept so returning visitors keep their choice. Colors: day.ai's dark greys.
 const skins = [
   ["Match my device", [["", "Auto"]]],
   ["Light", [["paper", "Paper"], ["white", "White"]]],
-  ["Dark", [["dim", "Dim"], ["black", "Black"]]],
+  ["Dark", [["dim", "Dim"], ["black", "Grey"]]],
 ];
-// Swatch: a circle split between the theme's background and its border shade (Auto: Paper and Black).
+// Swatch: a circle split between the theme's background and its border shade (Auto: Paper and Grey).
 // data-skin gives it the same CSS variables as the real theme, so it can't drift.
 const half = (skin, cls, d) => `<path data-skin="${skin}" class="${cls}" d="${d}"/>`;
 const TL = "M0 0h22L0 22z", BR = "M22 0v22H0z";
@@ -99,7 +100,7 @@ const html = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Edison Martin</title>
-<meta name="claude:search" content="A personal portfolio site built around a terminal command you copy and run to browse the portfolio in your terminal. Off-white page with a large name, a dark terminal window showing the command's output, a how-it-works strip, safety answers and expandable case studies. A theme menu offers auto, paper, white, dim and true black. Developer portfolio, CLI business card, npx card.">
+<meta name="claude:search" content="A personal portfolio site built around a terminal command you copy and run to browse the portfolio in your terminal. Off-white page with a large name, a dark terminal window showing the command's output, a how-it-works strip, safety answers and expandable case studies. A theme menu offers auto, paper, white, dim and grey. Developer portfolio, CLI business card, npx card.">
 <meta name="description" content="${esc(DESC)}">
 <link rel="canonical" href="${SITE}">
 <meta property="og:type" content="website">
@@ -120,15 +121,15 @@ const html = `<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
-  --bg:light-dark(#f9f6ee,#000000);--ink:light-dark(#141413,#f5f5f5);--mute:light-dark(#5c5952,#9a9a9a);
-  --line:light-dark(#e3ddcf,#222222);--slab:light-dark(#ffffff,#0b0b0b);--slab-ink:light-dark(#1d1d1b,#ededed);--slab-mute:light-dark(#77746d,#8a8a8a);--slab-line:light-dark(#e1dbcd,#222222);--slab-dot:light-dark(#d9d3c6,#333333);--slab-shadow:light-dark(rgba(60,50,30,.14),rgba(0,0,0,.6));--accent:#ee5001;
+  --bg:light-dark(#f9f6ee,#131418);--ink:light-dark(#141413,#e7e7e3);--mute:light-dark(#5c5952,#9ba0a8);
+  --line:light-dark(#e3ddcf,#2a2c33);--slab:light-dark(#ffffff,#1b1d23);--slab-ink:light-dark(#1d1d1b,#e7e7e3);--slab-mute:light-dark(#77746d,#9ba0a8);--slab-line:light-dark(#e1dbcd,#2a2c33);--slab-dot:light-dark(#d9d3c6,#454951);--slab-shadow:light-dark(rgba(60,50,30,.14),rgba(0,0,0,.45));--accent:#ee5001;
   --s1:8px;--s2:16px;--s3:32px;--s4:64px;
   --sans:"Geist",ui-sans-serif,system-ui,-apple-system,sans-serif;--mono:"Geist Mono",ui-monospace,Menlo,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 [data-skin=paper]{color-scheme:light !important;--bg:#f9f6ee;--ink:#141413;--mute:#5c5952;--line:#e3ddcf;--slab:#ffffff;--slab-ink:#1d1d1b;--slab-mute:#77746d;--slab-line:#e1dbcd;--slab-dot:#d9d3c6;--slab-shadow:rgba(60,50,30,.14)}
 [data-skin=white]{color-scheme:light !important;--bg:#ffffff;--ink:#111111;--mute:#5f6368;--line:#e6e6e6;--slab:#f5f5f7;--slab-ink:#1d1d1f;--slab-mute:#6e6e73;--slab-line:#d2d2d7;--slab-dot:#c7c7cc;--slab-shadow:rgba(0,0,0,.16)}
 [data-skin=dim]{color-scheme:dark !important;--bg:#15202b;--ink:#e7e9ea;--mute:#8b98a5;--line:#2f3b47;--slab:#0f1820;--slab-ink:#e7e9ea;--slab-mute:#8b98a5;--slab-line:#2f3b47;--slab-dot:#3a4856;--slab-shadow:rgba(0,0,0,.45)}
-[data-skin=black]{color-scheme:dark !important;--bg:#000000;--ink:#f5f5f5;--mute:#9a9a9a;--line:#222222;--slab:#0b0b0b;--slab-ink:#ededed;--slab-mute:#8a8a8a;--slab-line:#222222;--slab-dot:#333333;--slab-shadow:rgba(0,0,0,.6)}
+[data-skin=black]{color-scheme:dark !important;--bg:#131418;--ink:#e7e7e3;--mute:#9ba0a8;--line:#2a2c33;--slab:#1b1d23;--slab-ink:#e7e7e3;--slab-mute:#9ba0a8;--slab-line:#2a2c33;--slab-dot:#454951;--slab-shadow:rgba(0,0,0,.45)}
 *{box-sizing:border-box;min-width:0}
 /* Text colour fades once per element that sets it; children inherit the animating value. Giving every element its own colour
    transition made inherited text (name, command, terminal) restart its fade at each nesting level and lag behind. */
