@@ -52,10 +52,14 @@ const TASK_LINE = "a client's Meta ads are getting credit for only some of their
 const THINK = ["checking Meta credits", "segmenting by browser", "checking field lengths", "verifying the fix", "running the code check"];
 // A teaser, not the answer: the prompt, the first real step, then the agent "still working".
 const first = calls[0];
+// Spinner frames drawn as SVG, not text: some Apple braille fallback fonts also draw the unused dots.
+const SPINNER = `<svg viewBox="0 0 8 150">${[..."⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"].map((ch, f) =>
+  [0, 1, 2, 3, 4, 5].filter(d => (ch.codePointAt(0) - 0x2800) >> d & 1)
+    .map(d => `<circle cx="${d < 3 ? 2.7 : 5.3}" cy="${(f * 15 + 5.8 + (d % 3) * 2.6).toFixed(1)}" r=".7"/>`).join("")).join("")}</svg>`;
 const term = `<span class="ln" style="--d:.2s"><span class="you">you ›</span> ${esc(PROMPT)}</span>\n` +
   `<span class="ln" style="--d:.9s"><span class="sel">→</span> <span class="fn">fetch CASE.md</span><span class="res m">Case brief: ${esc(TASK_LINE)}</span></span>` +
   `<span class="ln" style="--d:1.7s"><span class="sel">→</span> <span class="fn">${esc(first.name)}(${esc(first.args)})</span><span class="res m">${esc(first.result)}</span></span>` +
-  `<span class="ln" style="--d:2.5s"><span class="think"><i class="spin" aria-hidden="true"><b>${[..."⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"].join("<br>")}</b></i>Working… <span class="steps">${THINK.map((t, i) => `<span style="--i:${i}">${t}</span>`).join("")}</span></span></span>`;
+  `<span class="ln" style="--d:2.5s"><span class="think"><i class="spin" aria-hidden="true">${SPINNER}</i>Working… <span class="steps">${THINK.map((t, i) => `<span style="--i:${i}">${t}</span>`).join("")}</span></span></span>`;
 
 const linkName = { linkedin: "LinkedIn", youtube: "YouTube", github: "GitHub" };
 const links = Object.entries(C.links).map(([k, v]) => `<a href="${esc(v)}">${linkName[k] || esc(k)}</a>`).join("");
@@ -182,14 +186,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 .term .ln{display:block;opacity:0;animation:ln .35s ease forwards;animation-delay:var(--d)}
 @keyframes ln{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
 .term .think{color:var(--accent);display:flex;align-items:center;gap:.6ch;margin-top:.6em;white-space:nowrap;overflow:hidden}
-/* Braille "snake" spinner: a one-line window over a vertical strip of 10 frames, moved by transform only. */
+/* Braille "snake" spinner: a one-line window over a vertical SVG strip of 10 frames, moved by transform only. */
 .term .spin{flex:none;display:block;width:1.4ch;height:1.5em;line-height:1.5em;overflow:hidden;font-style:normal;text-align:center;margin-right:.3ch}
-.term .spin b{display:block;font-weight:400;animation:spin .9s steps(10) infinite}
+.term .spin svg{display:block;margin:0 auto;width:.8em;height:15em;fill:currentColor;animation:spin .9s steps(10) infinite}
 @keyframes spin{to{transform:translateY(-15em)}}
 .term .steps{position:relative;flex:1;height:1.5em}
 .term .steps span{position:absolute;left:0;top:0;opacity:0;animation:step 9s infinite;animation-delay:calc(var(--i) * 1.8s)}
 @keyframes step{0%{opacity:0;transform:translateY(3px)}3%,17%{opacity:1;transform:none}20%,100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.term .ln{opacity:1;animation:none}.term .spin,.term .steps span{animation:none}.term .steps span:first-child{opacity:1}}
+@media(prefers-reduced-motion:reduce){.term .ln{opacity:1;animation:none}.term .spin svg,.term .steps span{animation:none}.term .steps span:first-child{opacity:1}}
 .term .you{color:var(--accent);font-weight:600}.term .fn{color:var(--slab-ink);font-weight:500}.term .ok{color:#15803d;font-weight:500}
 @media(prefers-color-scheme:dark){.term .ok{color:#4ade80}}
 section{padding:var(--s4) 0;border-top:1px solid var(--line)}
