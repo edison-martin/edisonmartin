@@ -36,28 +36,17 @@ ${briefText}
 `);
 console.log("CASE.md written");
 
-// real CLI output, plus the menu as it first appears
-// The hero window: what a visitor's agent does with the prompt, taken from the recorded run (`--demo`).
-const demoOut = execFileSync(process.execPath, [path.join(ROOT, "bin/card.js"), "--demo"], { env }).toString().split("\n");
-const calls = [];
-for (let n = 0; n < demoOut.length; n++) {
-  const m = /^  → (\w+)\((.*)\)$/.exec(demoOut[n]);
-  if (!m) continue;
-  const res = [];
-  while (/^ {6}\S/.test(demoOut[n + 1] || "")) res.push(demoOut[++n].trim());
-  calls.push({ name: m[1], args: m[2], result: res.join(" ") });
-}
-const TASK_LINE = "a client's Meta ads are getting credit for only some of their iPhone leads.";
 // Claude Code's own "working" line, matched to a recording of v2.1.348: same symbols, uneven frame timing, colors,
 // letter-by-letter highlight and status text; the verbs are from its built-in list.
 // ponytail: CSS-only. JS text updates made Chrome re-check the cursor and flicker it on links.
 const VERBS = ["Pondering", "Clauding", "Percolating", "Noodling", "Reticulating", "Flibbertigibbeting", "Cogitating", "Moonwalking"];
 const SLOT = 0.22, SWEEP = 20 * SLOT, TURN = 2 * SWEEP, START = 0.6, DAY = 86400; // seconds: per highlighted letter, per highlight pass, per verb, when the line appears, and when it stops (24h)
+// Every verb in that list (176 in v2.1.348). The page shuffles them and refills the 8 slots above as they come round.
+const ALL_VERBS = "Accomplishing Actioning Actualizing Architecting Baking Beaming Beboppin' Befuddling Billowing Blanching Bloviating Boogieing Boondoggling Booping Bootstrapping Brewing Bunning Burrowing Calculating Caramelizing Cascading Catapulting Cerebrating Channeling Choreographing Churning Clauding Cogitating Combobulating Composing Concocting Considering Contemplating Cooking Crafting Crunching Crystallizing Cultivating Deciphering Deliberating Determining Dilly-dallying Discombobulating Doing Doodling Drizzling Ebbing Effecting Elucidating Embellishing Enchanting Envisioning Fermenting Fiddle-faddling Finagling Flambéing Flibbertigibbeting Flummoxing Fluttering Forging Frolicking Frosting Gallivanting Galloping Garnishing Generating Germinating Gesticulating Gitifying Grooving Gusting Harmonizing Hatching Herding Honking Hullaballooing Hyperspacing Ideating Imagining Improvising Incubating Inferring Infusing Ionizing Jitterbugging Julienning Kerfuffling Kneading Leavening Levitating Lollygagging Manifesting Marinating Meandering Metamorphosing Misting Moonwalking Moseying Mulling Multi-clauding Mustering Nebulizing Newspapering Noodling Nucleating Onioning Orbiting Orchestrating Osmosing Perambulating Percolating Perusing Philosophizing Photosynthesizing Polishing Pollinating Pondering Pontificating Pouncing Precipitating Prestidigitating Proofing Puttering Puzzling Quantumizing Razzle-dazzling Razzmatazzing Recombobulating Reticulating Roosting Ruminating Sautéing Scampering Schlepping Scurrying Seasoning Shenaniganing Shimmying Simmering Skedaddling Sketching Slithering Smooshing Sock-hopping Spelunking Spinning Sprouting Stewing Sublimating Swirling Swooping Symbioting Synthesizing Tempering Thundering Tinkering Tomfoolering Topsy-turvying Transfiguring Transmuting Twisting Undulating Unfurling Unraveling Vibing Waddling Wandering Warping Whatchamacalliting Whirlpooling Whirring Whisking Wibbling Wrangling Zesting Zigzagging".split(" ");
 const work = VERBS.map((v, i) => `<span class="verb" style="--i:${i}">` +
   [...v + "…"].map((ch, j, a) => `<b style="--k:${a.length - 1 - j}">${ch}</b>`).join("") +
   ` <span class="stat">(<i class="hh"></i><i class="mm"></i><i class="ss"></i> · <span class="thk">thinking<span class="eff"> with medium effort</span></span>)</span></span>`).join("");
-// A teaser, not the answer: the prompt, the first real step, then the agent "still working".
-const first = calls[0];
+// A teaser, not the answer: the prompt, the first steps, then the agent "still working".
 // Spinner frames drawn as SVG, not text: phones turn ✳ into an emoji. Shapes from DejaVu Sans Mono (free license).
 const GLYPH = {"·": "M5.4 6.8H6.6V8.3H5.4Z", "✢": "M5.8 8.1V7.9Q5.8 7.2 5.5 6.8Q5.4 6.5 5.4 6.1Q5.4 5.7 5.6 5.6Q5.8 5.4 6 5.4Q6.2 5.4 6.4 5.6Q6.6 5.7 6.6 6.1Q6.6 6.5 6.5 6.8Q6.2 7.2 6.2 7.9V8.1H6.3Q7 8.1 7.4 7.8Q7.7 7.6 8.1 7.6Q8.5 7.6 8.7 7.8Q8.9 8 8.9 8.2Q8.9 8.5 8.7 8.7Q8.5 8.9 8.1 8.9Q7.7 8.9 7.4 8.7Q7 8.4 6.3 8.4H6.2V8.5Q6.2 9.2 6.5 9.7Q6.6 9.9 6.6 10.4Q6.6 10.7 6.4 10.9Q6.2 11.1 6 11.1Q5.8 11.1 5.6 10.9Q5.4 10.7 5.4 10.4Q5.4 9.9 5.5 9.7Q5.8 9.2 5.8 8.5V8.4H5.7Q5 8.4 4.6 8.7Q4.3 8.9 3.9 8.9Q3.5 8.9 3.3 8.7Q3.1 8.5 3.1 8.2Q3.1 8 3.3 7.8Q3.5 7.6 3.9 7.6Q4.3 7.6 4.6 7.8Q5 8.1 5.7 8.1Z", "✳": "M6.5 8.4 8.1 10.1 7.8 10.3 6.2 8.7V11H5.8V8.7L4.2 10.3L3.9 10.1L5.5 8.4H3.2V8.1H5.6L3.9 6.4L4.2 6.1L5.8 7.8V5.5H6.2V7.8L7.8 6.1L8.1 6.4L6.4 8.1H8.8V8.4Z", "✶": "M6 4.8 6.5 7.1 8.8 6.3 6.9 7.9 8.8 9.5 6.5 8.7 6 11.1 5.5 8.7 3.2 9.5 5.1 7.9 3.2 6.3 5.5 7.1Z", "✻": "M5.8 7.3V7.2Q5.8 6.7 5.5 6.2Q5.3 6 5.3 5.7Q5.3 5.3 5.5 5.1Q5.8 4.9 6 4.9Q6.2 4.9 6.5 5.1Q6.7 5.3 6.7 5.7Q6.7 6 6.5 6.2Q6.2 6.7 6.2 7.2V7.3L6.3 7.3Q6.4 7.4 6.5 7.5L6.5 7.4Q7 7.2 7.2 6.7Q7.4 6.4 7.7 6.2Q7.9 6.1 8.1 6.1Q8.2 6.1 8.3 6.1Q8.6 6.2 8.7 6.4Q8.8 6.6 8.8 6.7Q8.8 6.8 8.7 6.9Q8.7 7.2 8.3 7.4Q8.1 7.5 7.8 7.5Q7.8 7.5 7.7 7.5Q7.7 7.5 7.7 7.5Q7.1 7.5 6.7 7.8L6.7 7.8Q6.7 7.9 6.7 8Q6.7 8.1 6.7 8.1L6.7 8.2Q7.1 8.4 7.7 8.4Q7.7 8.4 7.7 8.4Q7.8 8.4 7.8 8.4Q8.1 8.4 8.3 8.5Q8.7 8.7 8.7 9Q8.8 9.1 8.8 9.2Q8.8 9.4 8.7 9.5Q8.6 9.7 8.3 9.8Q8.2 9.9 8.1 9.9Q7.9 9.9 7.7 9.7Q7.4 9.6 7.2 9.3Q7 8.8 6.5 8.5L6.5 8.5Q6.4 8.6 6.3 8.6L6.2 8.6V8.7Q6.2 9.2 6.5 9.7Q6.7 10 6.7 10.3Q6.7 10.7 6.5 10.9Q6.2 11.1 6 11.1Q5.8 11.1 5.5 10.9Q5.3 10.7 5.3 10.3Q5.3 10 5.5 9.7Q5.8 9.2 5.8 8.7V8.6Q5.8 8.6 5.7 8.6Q5.6 8.6 5.5 8.5L5.5 8.5Q5 8.8 4.8 9.3Q4.6 9.6 4.3 9.7Q4.1 9.9 3.9 9.9Q3.8 9.9 3.7 9.8Q3.4 9.7 3.3 9.5Q3.2 9.4 3.2 9.2Q3.2 9.1 3.3 9Q3.3 8.7 3.7 8.5Q3.9 8.4 4.2 8.4Q4.2 8.4 4.3 8.4Q4.3 8.4 4.3 8.4Q4.9 8.4 5.3 8.2L5.3 8.1Q5.3 8.1 5.3 8Q5.3 7.9 5.3 7.8L5.3 7.8Q4.9 7.5 4.3 7.5Q4.3 7.5 4.3 7.5Q4.2 7.5 4.2 7.5Q3.9 7.5 3.7 7.4Q3.3 7.2 3.3 6.9Q3.2 6.8 3.2 6.7Q3.2 6.6 3.3 6.4Q3.4 6.2 3.7 6.1Q3.8 6.1 3.9 6.1Q4.1 6.1 4.3 6.2Q4.6 6.4 4.8 6.7Q5 7.2 5.5 7.4L5.5 7.5Q5.6 7.4 5.7 7.3Q5.8 7.3 5.8 7.3Z", "✽": "M5.6 8 5.4 7.9Q5.2 7.8 4.5 7.8Q4 7.9 3.7 7.7Q3.3 7.5 3.2 7.2Q3.1 6.7 3.3 6.5Q3.5 6.2 3.9 6Q4.2 6 4.6 6.2Q4.9 6.4 5.1 6.8Q5.4 7.4 5.6 7.5L5.8 7.7V7.4Q5.8 7.2 5.4 6.6Q5.1 6.2 5.1 5.9Q5.1 5.4 5.3 5.2Q5.6 4.9 6 4.9Q6.3 4.9 6.6 5.2Q6.9 5.4 6.9 5.9Q6.9 6.3 6.6 6.6Q6.2 7.2 6.2 7.4V7.7L6.4 7.5Q6.6 7.4 6.9 6.8Q7.1 6.4 7.4 6.2Q7.8 6 8.1 6Q8.5 6.2 8.7 6.5Q8.8 6.7 8.7 7.2Q8.6 7.5 8.3 7.7Q7.9 7.9 7.5 7.8Q6.8 7.8 6.6 7.9L6.4 8L6.6 8.1Q6.8 8.2 7.5 8.2Q8 8.1 8.3 8.3Q8.6 8.5 8.7 8.8Q8.8 9.3 8.7 9.6Q8.5 9.9 8.1 10Q7.8 10 7.4 9.8Q7.1 9.6 6.9 9.2Q6.6 8.6 6.4 8.5L6.2 8.4V8.6Q6.2 8.8 6.6 9.4Q6.9 9.8 6.9 10.2Q6.9 10.6 6.6 10.8Q6.3 11.1 6 11.1Q5.6 11.1 5.3 10.8Q5.1 10.6 5.1 10.2Q5.1 9.7 5.4 9.4Q5.8 8.8 5.8 8.6V8.4L5.6 8.5Q5.4 8.6 5.1 9.2Q4.9 9.6 4.6 9.8Q4.2 10.1 3.9 10Q3.5 9.8 3.3 9.6Q3.1 9.3 3.2 8.8Q3.3 8.5 3.7 8.3Q4 8.1 4.5 8.2Q5.2 8.2 5.4 8.1Z"};
 const SPINNER = `<svg viewBox="0 0 12 150">${[..."✽✻✶✳✢·✢✳✶✻"].map((ch, f) => `<path transform="translate(0 ${f * 15})" d="${GLYPH[ch]}"/>`).join("")}</svg>`;
@@ -65,10 +54,15 @@ const SPINNER = `<svg viewBox="0 0 12 150">${[..."✽✻✶✳✢·✢✳✶✻"
 const MASCOT = `<svg class="clawd" viewBox="0 0 18 12" shape-rendering="crispEdges"><path fill="#d77757" fill-rule="evenodd" d="M3 0h12v4h2v2h-2v2H3V6H1V4h2zM5 2v2h1V2zM12 2v2h1V2zM3 9h1v2H3zM5 9h1v2H5zM12 9h1v2h-1zM14 9h1v2h-1z"/></svg>`;
 // A tool call the way Claude Code prints it. The dot and corner are drawn in CSS: phones turn ⏺ into an emoji.
 const step = (d, run, cmd, res) => `<span class="ln call" style="--d:${d}s;--r:${(d + run).toFixed(1)}s"><b>Bash</b>(${esc(cmd)})<span class="res m"><span class="run" aria-hidden="true">Running…</span><span class="out">${esc(res)}</span></span></span>`;
-const term = `<span class="cc" aria-hidden="true">${MASCOT}<span><b>Claude Code</b> v2.1.348<br>Opus 5.5 · Claude Team<br>@claude · ~/your-folder</span></span>` +
+// What Claude says between steps, and the first lines of a step's real output. Both follow Edison's own run of the prompt.
+const say = (d, text) => `<span class="ln call say" style="--d:${d}s">${esc(text)}</span>`;
+const peek = (out, n) => { const l = out.trimEnd().split("\n"); return `${l.slice(0, n).join("\n")}\n… +${l.length - n} lines (ctrl+o to expand)`; };
+const term = `<span class="cc" aria-hidden="true">${MASCOT}<span><b>Claude Code</b> v2.1.348<br>Opus 5.5 · Claude Team<br>~/your-folder</span></span>` +
   `<span class="ln ask1" style="--d:.2s"><span class="m">❯</span><span>${esc(PROMPT)}</span></span>` +
-  step(1.6, 1, `curl -s ${CASE_URL}`, `Case brief: ${TASK_LINE}`) +
-  step(3.6, 1.8, `npx -y edisonmartin@${VERSION} tool ${first.name} before_fix`, first.result) +
+  say(1, "I'll fetch CASE.md, read what it asks for, then follow it.") +
+  step(1.5, .9, "curl -fsSL -m 30 https://raw…", peek(fs.readFileSync(path.join(ROOT, "CASE.md"), "utf8"), 1)) +
+  say(2.8, "I'm checking the pre-fix week first: leads, Meta credit, browser segments and field lengths.") +
+  step(3.4, 1.4, `npx -y edisonmartin@${VERSION} tool query_crm before_fix`, peek(execFileSync(process.execPath, [path.join(ROOT, "bin/card.js"), "tool", "query_crm", "before_fix"]).toString(), 3)) +
   `<span class="ln" style="--d:${START}s"><span class="think" aria-hidden="true"><i class="spin">${SPINNER}</i><span class="verbs">${work}</span></span><span class="done m" aria-hidden="true"><svg viewBox="0 0 12 15"><path d="${GLYPH["✻"]}"/></svg>Cooked for 24h 0m 0s</span></span>` +
   `<span class="inbox" aria-hidden="true"><span class="m">❯</span> <i></i></span><span class="hint m" aria-hidden="true">esc to interrupt</span>`;
 
@@ -111,7 +105,7 @@ const html = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Edison Martin</title>
-<meta name="claude:search" content="A personal portfolio site built around a terminal command you copy and run to browse the portfolio in your terminal. Off-white page with a large name, a dark terminal window showing the command's output, a how-it-works strip, safety answers and expandable case studies. A theme menu offers auto, paper, white, dim and grey. Developer portfolio, CLI business card, npx card.">
+<meta name="claude:search" content="A personal portfolio site built around a terminal command you copy and run to browse the portfolio in your terminal. A one-line headline, a button that copies a prompt for a coding agent, an animated terminal window showing that agent at work, safety answers and expandable case studies. A theme menu offers auto, paper, white, dim and grey. Developer portfolio, CLI business card, npx card.">
 <meta name="description" content="${esc(DESC)}">
 <link rel="canonical" href="${SITE}">
 <meta property="og:type" content="website">
@@ -180,6 +174,7 @@ h1{font-size:clamp(32px,3.4vw,44px);line-height:1.12;letter-spacing:-.022em;font
 .logo{width:16px;height:16px;flex:none}
 .logos{display:flex;align-items:center;gap:8px;color:var(--ink);flex:none}
 #mmenu .logo{width:18px;height:18px;color:var(--ink)}
+.cap{text-align:center;text-wrap:balance}
 .noagent{margin-top:var(--s1);line-height:2;font-size:12px !important;color:var(--mute)}
 #cmd{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 6px;margin:0 2px;vertical-align:middle;background:var(--line);color:var(--ink);border:1px solid transparent;border-radius:6px;font:400 11px ui-monospace,SFMono-Regular,Menlo,monospace;cursor:pointer;transition:border-color .15s ease,background-color .15s ease}
 #cmd:hover{border-color:var(--ink)}#cmd:active{transform:scale(.98)}
@@ -208,6 +203,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 .term .ask1 .m{flex:none;width:2ch}.term .ln.ask1{display:flex;margin:0 0 1.5em;background:light-dark(#f0f0f0,#323232)}
 .term .call{position:relative;padding-left:2ch;margin-bottom:1.5em}.term .call b{font-weight:700}
 .term .call::before{content:"";position:absolute;left:.1ch;top:.42em;width:.66em;height:.66em;border-radius:50%;background:light-dark(#2c7a39,#4eba65);animation:dot 1s step-end var(--d) infinite,ran .01s var(--r) forwards}
+.term .say::before{background:var(--slab-ink);animation:none}
 @keyframes dot{0%{background:var(--slab-mute);opacity:1}50%{background:var(--slab-mute);opacity:0}}@keyframes ran{to{background:light-dark(#2c7a39,#4eba65);opacity:1}}
 .term .run{position:absolute;animation:hide .01s var(--r) forwards}.term .out{opacity:0;animation:ln .01s var(--r) forwards}
 .term .call .res{position:relative;padding-left:3ch}.term .call .res::before{content:"";position:absolute;left:.5ch;top:.1em;width:.8ch;height:.75em;border:solid currentColor;border-width:0 0 1px 1px}
@@ -317,6 +313,7 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
     </div>
     <div class="pic">
       <div class="term agent" aria-label="Your agent starting on the case after you paste the prompt"><div class="bar"><i></i><i></i><i></i><span>your agent</span></div><pre>${term}</pre></div>
+      <p class="note cap">The case: a client's Meta ads only get credit for some of their iPhone leads.</p>
     </div>
   </header>
 
@@ -423,6 +420,18 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
     try { await navigator.clipboard.writeText(${JSON.stringify(CMD)}); cmdBtn.classList.add("done"); setTimeout(() => cmdBtn.classList.remove("done"), 1400); }
     catch { const r = document.createRange(); r.selectNodeContents(cmdTxt); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
   });
+  // Loading words: all of them, shuffled, no repeats until the list runs out. Only a hidden slot is ever rewritten.
+  const ALL = ${JSON.stringify(ALL_VERBS)}, slots = [...document.querySelectorAll(".term .verb")];
+  let deck = [];
+  const fill = (slot) => {
+    if (!deck.length) { deck = ALL.slice(); for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; } }
+    const old = slot.querySelectorAll("b"), word = [...deck.pop() + "…"];
+    old[0].before(...word.map((ch, j) => { const b = document.createElement("b"); b.textContent = ch; b.style.setProperty("--k", word.length - 1 - j); return b; }));
+    old.forEach((b) => b.remove());
+  };
+  slots.forEach(fill);
+  slots.forEach((slot, i) => slot.addEventListener("animationiteration", (e) => { if (e.target === slot) fill(slots[(i + 1) % slots.length]); }));
+  slots.at(-1).addEventListener("animationstart", (e) => { if (e.target === slots.at(-1)) fill(slots[0]); }); // first lap only
   const cp = document.getElementById("cprompt"), cpl = document.getElementById("cplabel");
   cp.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(PROMPT); cp.classList.add("done"); cpl.textContent = "Copied"; }
