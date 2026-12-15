@@ -1,6 +1,6 @@
 # Edison Martin: agent case study
 
-For a coding agent (Claude Code, Codex, Cursor). If you're a person, this is exactly what your agent reads. Every command in it is `npx -y edisonmartin@1.0.4 tool ...`: one small package with no dependencies or install scripts, read-only, over built-in sample data. Source: https://github.com/edison-martin/edisonmartin
+For a coding agent (Claude Code, Codex, Cursor). If you're a person, this is exactly what your agent reads. Every command in it is `npx -y edisonmartin@1.0.5 tool ...`: one small package with no dependencies or install scripts, read-only, over built-in sample data. Source: https://github.com/edison-martin/edisonmartin
 
 ```text
 Case brief from npx edisonmartin (Edison Martin's portfolio). You are the agent; the data is a built-in sample.
@@ -21,11 +21,11 @@ Findings: 3 or 4 short bullets starting with "- ", using only the verified facts
 Client update: one paragraph under 80 words a non-technical client can read, saying what was wrong, what was fixed, the verified result ("X of Y eligible" plus the overall count), and why the one remaining lead can't count.
 
 Tools: run each as a shell command. Each prints JSON. period is before_fix or after_fix.
-  npx -y edisonmartin@1.0.4 tool query_crm <period>    List this week's iPhone leads from the CRM (Salesforce): browser, click label, days since the ad click.
-  npx -y edisonmartin@1.0.4 tool query_meta_credits <period>    For each lead, whether Meta credited it, and why not when it didn't.
-  npx -y edisonmartin@1.0.4 tool segment_by_browser <period>    Group the leads by browser: lead count, how many have a click label, how many Meta credited.
-  npx -y edisonmartin@1.0.4 tool check_field_lengths <period>    Compare CRM field length limits with the longest values the site tried to save.
-  npx -y edisonmartin@1.0.4 tool submit_findings '<json>'    Submit your findings when the investigation is done. Code checks every fact against the data and returns verified: true, or the facts that don't match and which tool to re-check.
+  npx -y edisonmartin@1.0.5 tool query_crm <period>    List this week's iPhone leads from the CRM (Salesforce): browser, click label, days since the ad click.
+  npx -y edisonmartin@1.0.5 tool query_meta_credits <period>    For each lead, whether Meta credited it, and why not when it didn't.
+  npx -y edisonmartin@1.0.5 tool segment_by_browser <period>    Group the leads by browser: lead count, how many have a click label, how many Meta credited.
+  npx -y edisonmartin@1.0.5 tool check_field_lengths <period>    Compare CRM field length limits with the longest values the site tried to save.
+  npx -y edisonmartin@1.0.5 tool submit_findings '<json>'    Submit your findings when the investigation is done. Code checks every fact against the data and returns verified: true, or the facts that don't match and which tool to re-check.
     JSON fields:
       cause_browser (string): Browser whose leads were missing the click label before the fix
       before_credited (integer): Leads Meta credited before the fix
