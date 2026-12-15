@@ -9,7 +9,7 @@
     "github": "https://github.com/edison-martin",
     "linkedin": "https://www.linkedin.com/in/edison-m-b54323b6/"
   },
-  "email": "edisonmartin@gmail.com",
+  "email": "edison.martin@icloud.com",
   "cases": [
     {
       "id": "crm-to-meta",
@@ -79,28 +79,36 @@
   ],
   "tools": [
     {
-      "group": "Automation and integration",
+      "group": "Automation",
       "items": [
         [
           "n8n",
-          "schedules, webhooks, Code nodes, error workflows, REST deploys"
+          "schedules, webhooks, error workflows, REST deploys"
         ],
         [
           "REST APIs and webhooks",
           "Meta, Google Ads, OpenAI, TikTok, Salesforce, GTM"
+        ],
+        [
+          "MCP servers",
+          "set up and connected for ad platforms, GTM and n8n"
         ]
       ]
     },
     {
-      "group": "Data",
+      "group": "Data and scoring",
       "items": [
         [
-          "Postgres",
-          "lead-scoring pipeline"
+          "SQL",
+          "Postgres, SOQL and GAQL, for reconciling conversions"
         ],
         [
-          "SQL",
-          "Postgres, Salesforce SOQL and Google Ads GAQL, for pulling and reconciling lead and conversion data"
+          "Postgres",
+          "the database behind a lead-scoring pipeline"
+        ],
+        [
+          "OpenAI API",
+          "catching spam leads in a lead-scoring pipeline"
         ]
       ]
     },
@@ -109,15 +117,15 @@
       "items": [
         [
           "Python",
-          "scripts and CLIs"
+          "scripts, command-line tools and automation"
         ],
         [
           "Docker and Playwright",
           "a headless-browser scanner run daily"
         ],
         [
-          "Git and pull requests",
-          "merged fixes into a shared scanner"
+          "Bitbucket",
+          "pull requests with fixes merged into a shared scanner"
         ]
       ]
     },
@@ -126,15 +134,15 @@
       "items": [
         [
           "Claude Code",
-          "skills, hooks, subagents, review steps"
+          "custom skills, hooks, subagents and review steps"
         ],
         [
-          "MCP servers",
-          "set up, connected and governed"
+          "Codex",
+          "debugging Claude Code: startup hangs and stuck hooks"
         ],
         [
-          "OpenAI API and local models",
-          "classification; Ollama and Qwen"
+          "Qwen 4",
+          "local through Ollama; Claude Code does the final pass"
         ]
       ]
     }

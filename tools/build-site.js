@@ -127,12 +127,12 @@ const html = `<!DOCTYPE html>
 <style>
 :root{color-scheme:light dark;
   --bg:light-dark(#f9f6ee,#131418);--ink:light-dark(#141413,#e7e7e3);--mute:light-dark(#5c5952,#9ba0a8);
-  --line:light-dark(#e3ddcf,#2a2c33);--slab:light-dark(#ffffff,#1b1d23);--slab-ink:light-dark(#1d1d1b,#e7e7e3);--slab-mute:light-dark(#77746d,#9ba0a8);--slab-line:light-dark(#e1dbcd,#2a2c33);--slab-dot:light-dark(#d9d3c6,#454951);--slab-shadow:light-dark(rgba(60,50,30,.14),rgba(0,0,0,.45));--accent:#ee5001;
+  --line:light-dark(#e3ddcf,#2a2c33);--slab:#1b1d23;--slab-ink:#e7e7e3;--slab-mute:#9ba0a8;--slab-line:#2a2c33;--slab-dot:#454951;--slab-shadow:light-dark(rgba(60,50,30,.14),rgba(0,0,0,.45));--accent:#ee5001;
   --s1:8px;--s2:16px;--s3:32px;--s4:64px;
   --sans:"Inter",ui-sans-serif,system-ui,-apple-system,sans-serif;--mono:"Geist Mono",ui-monospace,Menlo,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-[data-skin=paper]{color-scheme:light !important;--bg:#f9f6ee;--ink:#141413;--mute:#5c5952;--line:#e3ddcf;--slab:#ffffff;--slab-ink:#1d1d1b;--slab-mute:#77746d;--slab-line:#e1dbcd;--slab-dot:#d9d3c6;--slab-shadow:rgba(60,50,30,.14)}
-[data-skin=white]{color-scheme:light !important;--bg:#ffffff;--ink:#111111;--mute:#5f6368;--line:#e6e6e6;--slab:#f5f5f7;--slab-ink:#1d1d1f;--slab-mute:#6e6e73;--slab-line:#d2d2d7;--slab-dot:#c7c7cc;--slab-shadow:rgba(0,0,0,.16)}
+[data-skin=paper]{color-scheme:light !important;--bg:#f9f6ee;--ink:#141413;--mute:#5c5952;--line:#e3ddcf;--slab:#1b1d23;--slab-ink:#e7e7e3;--slab-mute:#9ba0a8;--slab-line:#2a2c33;--slab-dot:#454951;--slab-shadow:rgba(60,50,30,.14)}
+[data-skin=white]{color-scheme:light !important;--bg:#ffffff;--ink:#111111;--mute:#5f6368;--line:#e6e6e6;--slab:#1b1d23;--slab-ink:#e7e7e3;--slab-mute:#9ba0a8;--slab-line:#2a2c33;--slab-dot:#454951;--slab-shadow:rgba(0,0,0,.16)}
 [data-skin=dim]{color-scheme:dark !important;--bg:#15202b;--ink:#e7e9ea;--mute:#8b98a5;--line:#2f3b47;--slab:#0f1820;--slab-ink:#e7e9ea;--slab-mute:#8b98a5;--slab-line:#2f3b47;--slab-dot:#3a4856;--slab-shadow:rgba(0,0,0,.45)}
 [data-skin=black]{color-scheme:dark !important;--bg:#131418;--ink:#e7e7e3;--mute:#9ba0a8;--line:#2a2c33;--slab:#1b1d23;--slab-ink:#e7e7e3;--slab-mute:#9ba0a8;--slab-line:#2a2c33;--slab-dot:#454951;--slab-shadow:rgba(0,0,0,.45)}
 *{box-sizing:border-box;min-width:0}
@@ -188,7 +188,8 @@ h1{font-size:clamp(32px,3.4vw,44px);line-height:1.12;letter-spacing:-.022em;font
 button{font:600 15px/1 var(--sans);border:0;border-radius:8px;background:var(--accent);color:#fff;padding:0 var(--s2);height:44px;cursor:pointer;flex:none}
 button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .note{color:var(--mute);font-size:15px;margin:var(--s2) 0 0}
-.term{background:var(--slab);color:var(--slab-ink);border-radius:14px;box-shadow:0 30px 60px -30px var(--slab-shadow);border:1px solid var(--slab-line);overflow:hidden}
+/* The terminal stays dark in every theme, like a real one. */
+.term{color-scheme:dark;background:var(--slab);color:var(--slab-ink);border-radius:14px;box-shadow:0 30px 60px -30px var(--slab-shadow);border:1px solid var(--slab-line);overflow:hidden}
 .bar{display:flex;gap:var(--s1);align-items:center;padding:12px var(--s2);border-bottom:1px solid var(--slab-line)}
 .bar i{width:12px;height:12px;border-radius:50%;background:var(--slab-dot)}
 .bar span{margin-left:auto;margin-right:auto;font:13px var(--mono);color:var(--slab-mute);transform:translateX(-26px)}
@@ -237,10 +238,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 .term .you{color:var(--accent);font-weight:600}.term .fn{color:var(--slab-ink);font-weight:500}.term .ok{color:#15803d;font-weight:500}
 @media(prefers-color-scheme:dark){.term .ok{color:#4ade80}}
 section{padding:var(--s4) 0;border-top:1px solid var(--line)}
-section.top{border-top:0;padding-top:var(--s3)}
+section.top{border-top:0;padding-top:var(--s3);padding-bottom:40px}
 nav b a{text-decoration:none;color:var(--ink);font-size:17px}
 .back{grid-column:1/-1;margin:0}.back a{color:var(--mute);text-decoration:none;font-size:15px}.back a:hover{color:var(--ink)}
-.tg{grid-column:span 3}.tg dl{margin:0}.tg dt{font-weight:600;margin-top:var(--s2)}.tg dd{margin:0;color:var(--mute)}
+/* Rows line up across columns: heading, then 3 tools. */
+.tg{grid-column:span 3;display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0}.tg dl{display:contents}.tg div+div{margin-top:var(--s2)}.tg dt{font-weight:600}.tg dd{margin:0;text-wrap:balance;color:var(--mute)}
 .intro{grid-column:span 8;font-size:clamp(20px,2vw,24px);line-height:1.35;margin:0 0 var(--s3)}
 [hidden]{display:none!important}
 .theme{position:relative}
@@ -272,9 +274,10 @@ h3{font-size:22px;line-height:1.2;font-weight:600;margin:0 0 var(--s2)}
 .step{grid-column:span 4}.step h3{margin-bottom:var(--s1)}
 .step p,.qa p{margin:0;color:var(--mute)}
 .qa{grid-column:span 6}
-.cases{grid-column:1/-1;border-top:1px solid var(--ink)}
-.case{border-bottom:1px solid var(--line)}
-.case summary{display:flex;align-items:baseline;gap:var(--s2);flex-wrap:wrap;min-height:64px;padding:var(--s2) 0;cursor:pointer;list-style:none}
+/* The list sits between two lines: 40px here + 24px row padding = 64px above Hourly, same below the last row (section.top). */
+.cases{grid-column:1/-1;border-top:1px solid var(--line);padding-top:40px}
+.case{border-bottom:1px solid var(--line)}.case:last-child{border-bottom:0}
+.case summary{display:flex;align-items:baseline;gap:var(--s2);flex-wrap:wrap;padding:24px 0;cursor:pointer;list-style:none}
 .case summary::-webkit-details-marker{display:none}
 .case summary::before{content:"›";color:var(--mute);transition:transform .2s ease;display:inline-block}
 .case[open] summary::before{transform:rotate(90deg)}
@@ -287,12 +290,15 @@ h3{font-size:22px;line-height:1.2;font-weight:600;margin:0 0 var(--s2)}
 .figl{color:var(--mute);margin:0 0 var(--s2)}
 .case ul{margin:var(--s2) 0 0;padding-left:1.1em;color:var(--mute)}.case li{margin-bottom:var(--s1)}
 .proj{grid-column:1/-1;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3)}
-.proj li{display:grid;gap:4px}.proj span{color:var(--mute)}
+.proj li{display:grid;align-content:start;gap:4px}.proj span{color:var(--mute)}
 .now{grid-column:span 7}.now p{font-size:clamp(20px,2vw,24px);line-height:1.35;margin:0 0 var(--s3)}
 .contact{grid-column:span 5;display:grid;gap:var(--s1);align-content:start}
 .contact a{font-size:20px}
 footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid var(--line)}
-@media(max-width:900px){.grid{column-gap:var(--s1)}.case summary{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:var(--s1);row-gap:4px}.case summary .client{grid-column:2}nav{gap:0}.term pre{padding:var(--s2);font-size:clamp(7px,calc((100vw - 68px) / 37.6),12px)}.term.agent pre{font-size:11.5px}.tg{grid-column:span 6}.intro{grid-column:1/-1}.grid>*,.hero .text,.hero .pic,.step,.qa,.case,.now,.contact{grid-column:1/-1}.proj{grid-template-columns:minmax(0,1fr)}nav a.hide{display:none}}
+/* In-between widths (small laptops, side panels): client under the title on every row, tools two by two. */
+@media(max-width:1120px){.case summary{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:var(--s1);row-gap:4px}.case summary .client{grid-column:2}}
+@media(max-width:1230px){.tg{grid-column:span 6}}
+@media(max-width:900px){.grid{column-gap:var(--s1)}nav{gap:0}.term pre{padding:var(--s2);font-size:clamp(7px,calc((100vw - 68px) / 37.6),12px)}.term.agent pre{font-size:11.5px}.intro{grid-column:1/-1}.grid>*,.hero .text,.hero .pic,.step,.qa,.case,.now,.contact{grid-column:1/-1}.proj{grid-template-columns:minmax(0,1fr)}nav a.hide{display:none}}
 @media(max-width:400px){nav{gap:0}nav>a,.theme>button{padding:0 8px}nav a,.theme>button{font-size:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -334,7 +340,7 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
 
   <section class="grid">
     <h2>Tools</h2>
-    ${C.tools.map((g) => `<div class="tg"><h3>${esc(g.group)}</h3><dl>${g.items.map(([t, u]) => `<dt>${esc(t)}</dt><dd>${esc(u)}</dd>`).join("")}</dl></div>`).join("")}
+    ${C.tools.map((g) => `<div class="tg"><h3>${esc(g.group)}</h3><dl>${g.items.map(([t, u]) => `<div><dt>${esc(t)}</dt><dd>${esc(u)}</dd></div>`).join("")}</dl></div>`).join("")}
   </section>
 
   <section class="grid">

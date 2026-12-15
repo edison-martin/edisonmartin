@@ -1,6 +1,6 @@
 {
   "name": "edisonmartin",
-  "version": "1.0.6",
+  "version": "1.0.8",
   "description": "Edison Martin's portfolio for the terminal. Run: npx edisonmartin",
   "bin": {
     "edisonmartin": "bin/card.js"
