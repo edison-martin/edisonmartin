@@ -28,7 +28,7 @@ if (process.env.PIN_VERSION) env.EDISONMARTIN_TOOL_CMD = `npx -y edisonmartin@${
 const briefText = execFileSync(process.execPath, [path.join(ROOT, "bin/card.js"), "--brief"], { env }).toString().trimEnd();
 fs.writeFileSync(path.join(ROOT, "CASE.md"), `# Edison Martin: agent case study
 
-For a coding agent (Claude Code, Codex, Cursor). If you're a person, this is exactly what your agent reads. Every command in it is \`npx -y edisonmartin@${VERSION} tool ...\`: one small package with no dependencies or install scripts, read-only, over built-in sample data. Source: ${REPO}
+For a coding agent (Claude Code, Codex, Cursor). If you're a person, this is exactly what your agent reads. Every command in it is \`npx -y edisonmartin@${VERSION}\`, either \`tool ...\` (the case, over built-in sample data) or \`--json\` (my profile, for follow-up questions): one small package with no dependencies or install scripts, read-only. Source: ${REPO}
 
 \`\`\`text
 ${briefText}
