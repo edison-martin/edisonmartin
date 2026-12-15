@@ -411,12 +411,22 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
     if (e.key === "Escape") { mOpen(false); more.focus(); }
     else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); items[(n + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length].focus(); }
   });
+  const SUB = document.querySelector("#cprompt .agents").textContent; let subT;
   mmenu.addEventListener("click", async (e) => {
     const b = e.target.closest("button[data-a]"); if (!b) return;
     const q = encodeURIComponent(PROMPT), go = {
       cc: "claude-cli://open?q=" + q, codex: "codex://new?prompt=" + q, cursor: "https://cursor.com/link/prompt?text=" + q,
     };
-    if (go[b.dataset.a]) location.href = go[b.dataset.a];
+    // App links fail silently when the app isn't installed (codex:// needs the desktop app, not the CLI), so copy the prompt too and say so.
+    if (go[b.dataset.a]) {
+      const app = b.lastChild.textContent.trim(), sub = document.querySelector("#cprompt .agents");
+      try {
+        await navigator.clipboard.writeText(PROMPT);
+        clearTimeout(subT); sub.textContent = "Nothing opened? Paste it into " + app; cpl.textContent = "Copied"; cp.classList.add("done");
+        subT = setTimeout(() => { sub.textContent = SUB; cpl.textContent = "Copy the prompt"; cp.classList.remove("done"); }, 8000);
+      } catch {}
+      location.href = go[b.dataset.a];
+    }
     if (b.dataset.a === "gh") window.open(${JSON.stringify(REPO)}, "_blank", "noopener");
     mOpen(false);
   });
