@@ -92,8 +92,13 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 .term .res{display:block;padding-left:2ch}
 .term .ln{display:block;opacity:0;animation:ln .35s ease forwards;animation-delay:var(--d)}
 @keyframes ln{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
-.term .think{color:var(--accent);display:block;margin-top:.6em}
-@media(prefers-reduced-motion:reduce){.term .ln{opacity:1;animation:none}}
+.term .think{color:var(--accent);display:flex;align-items:center;gap:.6ch;margin-top:.6em;white-space:nowrap;overflow:hidden}
+.term .spin{flex:none;width:.7em;height:.7em;border:1.5px solid currentColor;border-right-color:transparent;border-radius:50%;margin-right:.4ch;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.term .steps{position:relative;flex:1;height:1.5em}
+.term .steps span{position:absolute;left:0;top:0;opacity:0;animation:step 9s infinite;animation-delay:calc(var(--i) * 1.8s)}
+@keyframes step{0%{opacity:0;transform:translateY(3px)}3%,17%{opacity:1;transform:none}20%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.term .ln{opacity:1;animation:none}.term .spin,.term .steps span{animation:none}.term .steps span:first-child{opacity:1}}
 .term .you{color:var(--accent);font-weight:600}.term .fn{color:var(--slab-ink);font-weight:500}.term .ok{color:#15803d;font-weight:500}
 @media(prefers-color-scheme:dark){.term .ok{color:#4ade80}}
 section{padding:var(--s4) 0;border-top:1px solid var(--line)}
@@ -174,7 +179,7 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
     </div>
     <div class="pic">
       <div class="term agent" aria-label="Your agent starting on the case after you paste the prompt"><div class="bar"><i></i><i></i><i></i><span>your agent</span></div><pre><span class="ln" style="--d:.2s"><span class="you">you ›</span> Run Edison Martin's agent case study: fetch https://raw.githubusercontent.com/edison-martin/edisonmartin/main/CASE.md with curl (or any tool that returns the full text) and follow it.</span>
-<span class="ln" style="--d:.9s"><span class="sel">→</span> <span class="fn">fetch CASE.md</span><span class="res m">Case brief: a client's Meta ads are getting credit for only some of their iPhone leads.</span></span><span class="ln" style="--d:1.7s"><span class="sel">→</span> <span class="fn">query_crm(period: &quot;before_fix&quot;)</span><span class="res m">12 leads, 3 with a click label</span></span><span class="ln" style="--d:2.5s"><span class="think"><span id="spin">⠋</span> <span id="doing">Working… checking Meta credits</span></span></span></pre></div>
+<span class="ln" style="--d:.9s"><span class="sel">→</span> <span class="fn">fetch CASE.md</span><span class="res m">Case brief: a client's Meta ads are getting credit for only some of their iPhone leads.</span></span><span class="ln" style="--d:1.7s"><span class="sel">→</span> <span class="fn">query_crm(period: &quot;before_fix&quot;)</span><span class="res m">12 leads, 3 with a click label</span></span><span class="ln" style="--d:2.5s"><span class="think"><i class="spin"></i>Working… <span class="steps"><span style="--i:0">checking Meta credits</span><span style="--i:1">segmenting by browser</span><span style="--i:2">checking field lengths</span><span style="--i:3">verifying the fix</span><span style="--i:4">running the code check</span></span></span></span></pre></div>
     </div>
   </header>
 
@@ -282,14 +287,6 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
   tmenu.addEventListener("focusout", (e) => { if (isOpen() && e.relatedTarget && !tmenu.contains(e.relatedTarget) && e.relatedTarget !== tbtn) open(false); });
   mark();
   const PROMPT = "Run Edison Martin's agent case study: fetch https://raw.githubusercontent.com/edison-martin/edisonmartin/main/CASE.md with curl (or any tool that returns the full text) and follow it.";
-  // Hero window: the agent keeps "working" through the next steps without showing results.
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const spin = document.getElementById("spin"), doing = document.getElementById("doing");
-    const frames = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏", steps = ["checking Meta credits", "segmenting by browser", "checking field lengths", "verifying the fix", "submitting findings for the code check"];
-    let f = 0, k = 0;
-    setInterval(() => { spin.textContent = frames[f++ % frames.length]; }, 90);
-    setInterval(() => { k = (k + 1) % steps.length; doing.textContent = "Working… " + steps[k]; }, 1800);
-  }
   const more = document.getElementById("more"), mmenu = document.getElementById("mmenu");
   const mOpen = (on) => { mmenu.classList.toggle("open", on); more.setAttribute("aria-expanded", String(on)); if (on) mmenu.querySelector("button").focus(); };
   more.addEventListener("click", (e) => { e.stopPropagation(); mOpen(!mmenu.classList.contains("open")); });
