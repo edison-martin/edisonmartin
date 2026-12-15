@@ -48,18 +48,29 @@ for (let n = 0; n < demoOut.length; n++) {
   calls.push({ name: m[1], args: m[2], result: res.join(" ") });
 }
 const TASK_LINE = "a client's Meta ads are getting credit for only some of their iPhone leads.";
-// ponytail: CSS-only "still working" line. JS text updates made Chrome re-check the cursor and flicker it on links.
-const THINK = ["checking Meta credits", "segmenting by browser", "checking field lengths", "verifying the fix", "running the code check"];
+// Claude Code's own "working" line, matched to a recording of v2.1.348: same symbols, uneven frame timing, colors,
+// letter-by-letter highlight and status text; the verbs are from its built-in list.
+// ponytail: CSS-only. JS text updates made Chrome re-check the cursor and flicker it on links.
+const VERBS = ["Pondering", "Clauding", "Percolating", "Noodling", "Reticulating", "Flibbertigibbeting", "Cogitating", "Moonwalking"];
+const SLOT = 0.22, SWEEP = 20 * SLOT, TURN = 2 * SWEEP, START = 0.6, DAY = 86400; // seconds: per highlighted letter, per highlight pass, per verb, when the line appears, and when it stops (24h)
+const work = VERBS.map((v, i) => `<span class="verb" style="--i:${i}">` +
+  [...v + "…"].map((ch, j, a) => `<b style="--k:${a.length - 1 - j}">${ch}</b>`).join("") +
+  ` <span class="stat">(<i class="hh"></i><i class="mm"></i><i class="ss"></i> · <span class="thk">thinking<span class="eff"> with medium effort</span></span>)</span></span>`).join("");
 // A teaser, not the answer: the prompt, the first real step, then the agent "still working".
 const first = calls[0];
-// Spinner frames drawn as SVG, not text: some Apple braille fallback fonts also draw the unused dots.
-const SPINNER = `<svg viewBox="0 0 8 150">${[..."⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"].map((ch, f) =>
-  [0, 1, 2, 3, 4, 5].filter(d => (ch.codePointAt(0) - 0x2800) >> d & 1)
-    .map(d => `<circle cx="${d < 3 ? 2.7 : 5.3}" cy="${(f * 15 + 5.8 + (d % 3) * 2.6).toFixed(1)}" r=".7"/>`).join("")).join("")}</svg>`;
-const term = `<span class="ln" style="--d:.2s"><span class="you">you ›</span> ${esc(PROMPT)}</span>\n` +
-  `<span class="ln" style="--d:.9s"><span class="sel">→</span> <span class="fn">fetch CASE.md</span><span class="res m">Case brief: ${esc(TASK_LINE)}</span></span>` +
-  `<span class="ln" style="--d:1.7s"><span class="sel">→</span> <span class="fn">${esc(first.name)}(${esc(first.args)})</span><span class="res m">${esc(first.result)}</span></span>` +
-  `<span class="ln" style="--d:2.5s"><span class="think"><i class="spin" aria-hidden="true">${SPINNER}</i>Working… <span class="steps">${THINK.map((t, i) => `<span style="--i:${i}">${t}</span>`).join("")}</span></span></span>`;
+// Spinner frames drawn as SVG, not text: phones turn ✳ into an emoji. Shapes from DejaVu Sans Mono (free license).
+const GLYPH = {"·": "M5.4 6.8H6.6V8.3H5.4Z", "✢": "M5.8 8.1V7.9Q5.8 7.2 5.5 6.8Q5.4 6.5 5.4 6.1Q5.4 5.7 5.6 5.6Q5.8 5.4 6 5.4Q6.2 5.4 6.4 5.6Q6.6 5.7 6.6 6.1Q6.6 6.5 6.5 6.8Q6.2 7.2 6.2 7.9V8.1H6.3Q7 8.1 7.4 7.8Q7.7 7.6 8.1 7.6Q8.5 7.6 8.7 7.8Q8.9 8 8.9 8.2Q8.9 8.5 8.7 8.7Q8.5 8.9 8.1 8.9Q7.7 8.9 7.4 8.7Q7 8.4 6.3 8.4H6.2V8.5Q6.2 9.2 6.5 9.7Q6.6 9.9 6.6 10.4Q6.6 10.7 6.4 10.9Q6.2 11.1 6 11.1Q5.8 11.1 5.6 10.9Q5.4 10.7 5.4 10.4Q5.4 9.9 5.5 9.7Q5.8 9.2 5.8 8.5V8.4H5.7Q5 8.4 4.6 8.7Q4.3 8.9 3.9 8.9Q3.5 8.9 3.3 8.7Q3.1 8.5 3.1 8.2Q3.1 8 3.3 7.8Q3.5 7.6 3.9 7.6Q4.3 7.6 4.6 7.8Q5 8.1 5.7 8.1Z", "✳": "M6.5 8.4 8.1 10.1 7.8 10.3 6.2 8.7V11H5.8V8.7L4.2 10.3L3.9 10.1L5.5 8.4H3.2V8.1H5.6L3.9 6.4L4.2 6.1L5.8 7.8V5.5H6.2V7.8L7.8 6.1L8.1 6.4L6.4 8.1H8.8V8.4Z", "✶": "M6 4.8 6.5 7.1 8.8 6.3 6.9 7.9 8.8 9.5 6.5 8.7 6 11.1 5.5 8.7 3.2 9.5 5.1 7.9 3.2 6.3 5.5 7.1Z", "✻": "M5.8 7.3V7.2Q5.8 6.7 5.5 6.2Q5.3 6 5.3 5.7Q5.3 5.3 5.5 5.1Q5.8 4.9 6 4.9Q6.2 4.9 6.5 5.1Q6.7 5.3 6.7 5.7Q6.7 6 6.5 6.2Q6.2 6.7 6.2 7.2V7.3L6.3 7.3Q6.4 7.4 6.5 7.5L6.5 7.4Q7 7.2 7.2 6.7Q7.4 6.4 7.7 6.2Q7.9 6.1 8.1 6.1Q8.2 6.1 8.3 6.1Q8.6 6.2 8.7 6.4Q8.8 6.6 8.8 6.7Q8.8 6.8 8.7 6.9Q8.7 7.2 8.3 7.4Q8.1 7.5 7.8 7.5Q7.8 7.5 7.7 7.5Q7.7 7.5 7.7 7.5Q7.1 7.5 6.7 7.8L6.7 7.8Q6.7 7.9 6.7 8Q6.7 8.1 6.7 8.1L6.7 8.2Q7.1 8.4 7.7 8.4Q7.7 8.4 7.7 8.4Q7.8 8.4 7.8 8.4Q8.1 8.4 8.3 8.5Q8.7 8.7 8.7 9Q8.8 9.1 8.8 9.2Q8.8 9.4 8.7 9.5Q8.6 9.7 8.3 9.8Q8.2 9.9 8.1 9.9Q7.9 9.9 7.7 9.7Q7.4 9.6 7.2 9.3Q7 8.8 6.5 8.5L6.5 8.5Q6.4 8.6 6.3 8.6L6.2 8.6V8.7Q6.2 9.2 6.5 9.7Q6.7 10 6.7 10.3Q6.7 10.7 6.5 10.9Q6.2 11.1 6 11.1Q5.8 11.1 5.5 10.9Q5.3 10.7 5.3 10.3Q5.3 10 5.5 9.7Q5.8 9.2 5.8 8.7V8.6Q5.8 8.6 5.7 8.6Q5.6 8.6 5.5 8.5L5.5 8.5Q5 8.8 4.8 9.3Q4.6 9.6 4.3 9.7Q4.1 9.9 3.9 9.9Q3.8 9.9 3.7 9.8Q3.4 9.7 3.3 9.5Q3.2 9.4 3.2 9.2Q3.2 9.1 3.3 9Q3.3 8.7 3.7 8.5Q3.9 8.4 4.2 8.4Q4.2 8.4 4.3 8.4Q4.3 8.4 4.3 8.4Q4.9 8.4 5.3 8.2L5.3 8.1Q5.3 8.1 5.3 8Q5.3 7.9 5.3 7.8L5.3 7.8Q4.9 7.5 4.3 7.5Q4.3 7.5 4.3 7.5Q4.2 7.5 4.2 7.5Q3.9 7.5 3.7 7.4Q3.3 7.2 3.3 6.9Q3.2 6.8 3.2 6.7Q3.2 6.6 3.3 6.4Q3.4 6.2 3.7 6.1Q3.8 6.1 3.9 6.1Q4.1 6.1 4.3 6.2Q4.6 6.4 4.8 6.7Q5 7.2 5.5 7.4L5.5 7.5Q5.6 7.4 5.7 7.3Q5.8 7.3 5.8 7.3Z", "✽": "M5.6 8 5.4 7.9Q5.2 7.8 4.5 7.8Q4 7.9 3.7 7.7Q3.3 7.5 3.2 7.2Q3.1 6.7 3.3 6.5Q3.5 6.2 3.9 6Q4.2 6 4.6 6.2Q4.9 6.4 5.1 6.8Q5.4 7.4 5.6 7.5L5.8 7.7V7.4Q5.8 7.2 5.4 6.6Q5.1 6.2 5.1 5.9Q5.1 5.4 5.3 5.2Q5.6 4.9 6 4.9Q6.3 4.9 6.6 5.2Q6.9 5.4 6.9 5.9Q6.9 6.3 6.6 6.6Q6.2 7.2 6.2 7.4V7.7L6.4 7.5Q6.6 7.4 6.9 6.8Q7.1 6.4 7.4 6.2Q7.8 6 8.1 6Q8.5 6.2 8.7 6.5Q8.8 6.7 8.7 7.2Q8.6 7.5 8.3 7.7Q7.9 7.9 7.5 7.8Q6.8 7.8 6.6 7.9L6.4 8L6.6 8.1Q6.8 8.2 7.5 8.2Q8 8.1 8.3 8.3Q8.6 8.5 8.7 8.8Q8.8 9.3 8.7 9.6Q8.5 9.9 8.1 10Q7.8 10 7.4 9.8Q7.1 9.6 6.9 9.2Q6.6 8.6 6.4 8.5L6.2 8.4V8.6Q6.2 8.8 6.6 9.4Q6.9 9.8 6.9 10.2Q6.9 10.6 6.6 10.8Q6.3 11.1 6 11.1Q5.6 11.1 5.3 10.8Q5.1 10.6 5.1 10.2Q5.1 9.7 5.4 9.4Q5.8 8.8 5.8 8.6V8.4L5.6 8.5Q5.4 8.6 5.1 9.2Q4.9 9.6 4.6 9.8Q4.2 10.1 3.9 10Q3.5 9.8 3.3 9.6Q3.1 9.3 3.2 8.8Q3.3 8.5 3.7 8.3Q4 8.1 4.5 8.2Q5.2 8.2 5.4 8.1Z"};
+const SPINNER = `<svg viewBox="0 0 12 150">${[..."✽✻✶✳✢·✢✳✶✻"].map((ch, f) => `<path transform="translate(0 ${f * 15})" d="${GLYPH[ch]}"/>`).join("")}</svg>`;
+// A fresh Claude Code session's header, from the same recording. The mascot is its block characters drawn as rectangles.
+const MASCOT = `<svg class="clawd" viewBox="0 0 18 12" shape-rendering="crispEdges"><path fill="#d77757" d="M2 0h14v8H2zM1 2h1v2H1zM16 2h1v2h-1zM2 8h1v2H2zM4 8h1v2H4zM13 8h1v2h-1zM15 8h1v2h-1z"/><path d="M5 2h1v2H5zM12 2h1v2h-1z"/></svg>`;
+// A tool call the way Claude Code prints it. The dot and corner are drawn in CSS: phones turn ⏺ into an emoji.
+const step = (d, run, cmd, res) => `<span class="ln call" style="--d:${d}s;--r:${(d + run).toFixed(1)}s"><b>Bash</b>(${esc(cmd)})<span class="res m"><span class="run" aria-hidden="true">Running…</span><span class="out">${esc(res)}</span></span></span>`;
+const term = `<span class="cc" aria-hidden="true">${MASCOT}<span><b>Claude Code</b> v2.1.348<br>Opus 5.5 with medium effort<span class="eff"> · Claude Pro</span><br>~/your-folder</span></span>` +
+  `<span class="ln ask1" style="--d:.2s"><span class="m">❯</span><span>${esc(PROMPT)}</span></span>` +
+  step(1.6, 1, `curl -s ${CASE_URL}`, `Case brief: ${TASK_LINE}`) +
+  step(3.6, 1.8, `npx -y edisonmartin@${VERSION} tool ${first.name} before_fix`, first.result) +
+  `<span class="ln" style="--d:${START}s"><span class="think" aria-hidden="true"><i class="spin">${SPINNER}</i><span class="verbs">${work}</span></span><span class="done m" aria-hidden="true"><svg viewBox="0 0 12 15"><path d="${GLYPH["✻"]}"/></svg>Cooked for 24h 0m 0s</span></span>` +
+  `<span class="inbox" aria-hidden="true"><span class="m">❯</span> <i></i></span><span class="hint m" aria-hidden="true">esc to interrupt</span>`;
 
 const linkName = { linkedin: "LinkedIn", youtube: "YouTube", github: "GitHub" };
 const links = Object.entries(C.links).map(([k, v]) => `<a href="${esc(v)}">${linkName[k] || esc(k)}</a>`).join("");
@@ -190,17 +201,43 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 .term .p,.term .m{color:var(--slab-mute)}.term .sel{color:var(--accent)}
 .term.agent pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(11px,1vw,13.5px)}
 .term .res{display:block;padding-left:2ch}
-.term .ln{display:block;opacity:0;animation:ln .35s ease forwards;animation-delay:var(--d)}
-@keyframes ln{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
-.term .think{color:var(--accent);display:flex;align-items:center;gap:.6ch;margin-top:.6em;white-space:nowrap;overflow:hidden}
-/* Braille "snake" spinner: a one-line window over a vertical SVG strip of 10 frames, moved by transform only. */
-.term .spin{flex:none;display:block;width:1.4ch;height:1.5em;line-height:1.5em;overflow:hidden;font-style:normal;text-align:center;margin-right:.3ch}
-.term .spin svg{display:block;margin:0 auto;width:.8em;height:15em;fill:currentColor;animation:spin .9s steps(10) infinite}
-@keyframes spin{to{transform:translateY(-15em)}}
-.term .steps{position:relative;flex:1;height:1.5em}
-.term .steps span{position:absolute;left:0;top:0;opacity:0;animation:step 9s infinite;animation-delay:calc(var(--i) * 1.8s)}
-@keyframes step{0%{opacity:0;transform:translateY(3px)}3%,17%{opacity:1;transform:none}20%,100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.term .ln{opacity:1;animation:none}.term .spin svg,.term .steps span{animation:none}.term .steps span:first-child{opacity:1}}
+.term .ln{display:block;opacity:0;animation:ln .01s forwards;animation-delay:var(--d)}
+@keyframes ln{to{opacity:1}}
+.term .cc{display:flex;gap:2ch;margin-bottom:1.5em;white-space:nowrap;overflow:hidden;color:var(--slab-mute)}.term .cc b{color:var(--slab-ink);font-weight:700}
+.term .clawd{flex:none;width:9ch;height:4.5em}
+.term .ask1 .m{flex:none;width:2ch}.term .ln.ask1{display:flex;margin:0 0 1.5em;background:light-dark(#f0f0f0,#323232)}
+.term .call{position:relative;padding-left:2ch;margin-bottom:1.5em}.term .call b{font-weight:700}
+.term .call::before{content:"";position:absolute;left:.1ch;top:.42em;width:.66em;height:.66em;border-radius:50%;background:light-dark(#2c7a39,#4eba65);animation:dot 1s step-end var(--d) infinite,ran .01s var(--r) forwards}
+@keyframes dot{0%{background:var(--slab-mute);opacity:1}50%{background:var(--slab-mute);opacity:0}}@keyframes ran{to{background:light-dark(#2c7a39,#4eba65);opacity:1}}
+.term .run{position:absolute;animation:hide .01s var(--r) forwards}.term .out{opacity:0;animation:ln .01s var(--r) forwards}
+.term .call .res{position:relative;padding-left:3ch}.term .call .res::before{content:"";position:absolute;left:.5ch;top:.1em;width:.8ch;height:.75em;border:solid currentColor;border-width:0 0 1px 1px}
+.term .inbox{display:block;margin-top:1.5em;border:solid light-dark(#999,#888);border-width:1px 0;padding:.15em 0}.term .inbox i{display:inline-block;width:1ch;height:1.2em;vertical-align:-.25em;background:var(--slab-ink)}
+.term .hint{display:block;padding-left:2ch;margin-top:.15em}
+.term .think{color:#d77757;display:flex;align-items:center;gap:.6ch;margin-top:.6em;white-space:nowrap;overflow:hidden}
+/* Spinner: a one-line window over a vertical SVG strip of 10 frames, moved by transform only. Slow at the ends, quick in the middle. */
+.term .spin{flex:none;display:block;width:1.2em;height:1.5em;overflow:hidden}
+.term .spin svg{display:block;width:1.2em;height:15em;fill:currentColor;animation:spin 2s step-end infinite}
+@keyframes spin{0%{transform:translateY(-0em)}16.5%{transform:translateY(-1.5em)}27.5%{transform:translateY(-3em)}33.5%{transform:translateY(-4.5em)}39%{transform:translateY(-6em)}50%{transform:translateY(-7.5em)}66.5%{transform:translateY(-9em)}77.5%{transform:translateY(-10.5em)}83.5%{transform:translateY(-12em)}89%{transform:translateY(-13.5em)}}
+/* Timer: one animated number of seconds, split into h/m/s by CSS. Hours and minutes stay collapsed until they are 1 or more. */
+@property --t{syntax:"<integer>";inherits:true;initial-value:1}
+@property --h{syntax:"<integer>";inherits:false;initial-value:0}
+@property --m{syntax:"<integer>";inherits:false;initial-value:0}
+@property --s{syntax:"<integer>";inherits:false;initial-value:1}
+.term .verbs{animation:time ${DAY - 1}s steps(${DAY - 1}) ${START}s forwards}@keyframes time{from{--t:1}to{--t:${DAY}}}
+.term .stat i{font-style:normal;display:inline-block;overflow:clip;vertical-align:top;--h:round(down,var(--t)/3600,1);--m:round(down,mod(var(--t),3600)/60,1);--s:mod(var(--t),60);counter-reset:h var(--h) m var(--m) s var(--s)}
+.term .hh{max-width:calc(var(--h)*9ch)}.term .hh::after{content:counter(h) "h\\a0"}
+.term .mm{max-width:calc((var(--h) + var(--m))*9ch)}.term .mm::after{content:counter(m) "m\\a0"}
+.term .ss::after{content:counter(s) "s"}
+.term .done{display:flex;gap:.6ch;height:1.5em;margin-top:-1.5em;visibility:hidden;animation:show .01s ${START + DAY}s forwards}.term .done svg{width:1.2em;height:1.5em;fill:currentColor}
+.term .think,.term .hint{animation:hide .01s ${START + DAY}s forwards}@keyframes show{to{visibility:visible}}@keyframes hide{to{opacity:0}}
+.term .verbs{position:relative;flex:1;height:1.5em}
+.term .verb{position:absolute;left:0;top:0;visibility:hidden;animation:verb ${(VERBS.length * TURN).toFixed(2)}s step-end infinite;animation-delay:calc(${START}s + var(--i) * ${TURN.toFixed(2)}s)}
+@keyframes verb{0%{visibility:visible}${100 / VERBS.length}%,100%{visibility:hidden}}
+.term .verb b{font-weight:400;animation:shim ${SWEEP.toFixed(2)}s step-end infinite;animation-delay:calc(${START}s + var(--k) * ${SLOT}s)}
+@keyframes shim{0%{color:#eb9f7f}5%,100%{color:inherit}}
+.term .stat{color:var(--slab-mute)}.term .thk{animation:thk 2s ease-in-out infinite alternate}@keyframes thk{to{opacity:.72}}
+@media(max-width:900px){.term .eff,.term .inbox,.term .hint{display:none}}
+@media(prefers-reduced-motion:reduce){.term .ln{opacity:1;animation:none}.term .spin svg,.term .verbs,.term .verb,.term .verb b,.term .thk,.term .call::before,.term .run,.term .out{animation:none}.term .run{display:none}.term .out{opacity:1}.term .verb:first-child{visibility:visible}}
 .term .you{color:var(--accent);font-weight:600}.term .fn{color:var(--slab-ink);font-weight:500}.term .ok{color:#15803d;font-weight:500}
 @media(prefers-color-scheme:dark){.term .ok{color:#4ade80}}
 section{padding:var(--s4) 0;border-top:1px solid var(--line)}
@@ -276,7 +313,7 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
       <p class="offer">Want to run the live demo?</p>
       <div class="cmd ask"><button id="cprompt" type="button"><svg class="ci" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg><span id="cplabel">Copy the prompt</span><span class="agents">Paste into Claude Code, Codex or Cursor</span></button><span class="logos" aria-hidden="true">${LOGO.cc}${LOGO.codex}${LOGO.cursor}</span><button id="more" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="mmenu" aria-label="More ways to start">▾</button>
         <div class="menu" id="mmenu" role="menu" aria-label="More ways to start"><p>Open it in</p><button type="button" role="menuitem" data-a="cc">${LOGO.cc}Claude Code</button><button type="button" role="menuitem" data-a="codex">${LOGO.codex}Codex</button><button type="button" role="menuitem" data-a="cursor">${LOGO.cursor}Cursor</button><button type="button" role="menuitem" data-a="gh">${LOGO.gh}View on GitHub</button></div></div>
-      <p class="note noagent">No agent? Run <button id="cmd" type="button" title="Click to copy" aria-label="Copy ${CMD} to your clipboard"><span id="cmdtxt">${CMD}</span><svg class="ci" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg></button>, or <a href="#work">read the work</a>.</p>
+      <p class="note noagent">No agent? Run <button id="cmd" type="button" title="Click to copy" aria-label="Copy ${CMD} to your clipboard"><svg class="ci" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg><span id="cmdtxt">${CMD}</span></button>, or <a href="#work">read the work</a>.</p>
     </div>
     <div class="pic">
       <div class="term agent" aria-label="Your agent starting on the case after you paste the prompt"><div class="bar"><i></i><i></i><i></i><span>your agent</span></div><pre>${term}</pre></div>
