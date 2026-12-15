@@ -84,7 +84,7 @@ const faq = [
 ];
 
 const skins = [
-  ["Match my device", [["", "Auto", "#f9f6ee", "#0e0e0c"]]],
+  ["Match my device", [["", "Auto", "#f9f6ee", "#000000"]]],
   ["Light", [["paper", "Paper", "#f9f6ee", "#141413"], ["white", "White", "#ffffff", "#111111"]]],
   ["Dark", [["dim", "Dim", "#15202b", "#e7e9ea"], ["black", "Black", "#000000", "#f5f5f5"]]],
 ];
@@ -115,8 +115,8 @@ const html = `<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
-  --bg:light-dark(#f9f6ee,#0e0e0c);--ink:light-dark(#141413,#f2efe7);--mute:light-dark(#5c5952,#a29e95);
-  --line:light-dark(#e3ddcf,#2a2925);--slab:light-dark(#ffffff,#121211);--slab-ink:light-dark(#1d1d1b,#e9e6de);--slab-mute:light-dark(#77746d,#8d8a83);--slab-line:light-dark(#e1dbcd,#2a2925);--slab-dot:light-dark(#d9d3c6,#3a3934);--slab-shadow:light-dark(rgba(60,50,30,.14),rgba(0,0,0,.45));--accent:#ee5001;
+  --bg:light-dark(#f9f6ee,#000000);--ink:light-dark(#141413,#f5f5f5);--mute:light-dark(#5c5952,#9a9a9a);
+  --line:light-dark(#e3ddcf,#222222);--slab:light-dark(#ffffff,#0b0b0b);--slab-ink:light-dark(#1d1d1b,#ededed);--slab-mute:light-dark(#77746d,#8a8a8a);--slab-line:light-dark(#e1dbcd,#222222);--slab-dot:light-dark(#d9d3c6,#333333);--slab-shadow:light-dark(rgba(60,50,30,.14),rgba(0,0,0,.6));--accent:#ee5001;
   --s1:8px;--s2:16px;--s3:32px;--s4:64px;
   --sans:"Geist",ui-sans-serif,system-ui,-apple-system,sans-serif;--mono:"Geist Mono",ui-monospace,Menlo,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
