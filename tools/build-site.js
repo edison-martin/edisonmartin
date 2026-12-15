@@ -88,9 +88,11 @@ const skins = [
   ["Light", [["paper", "Paper"], ["white", "White"]]],
   ["Dark", [["dim", "Dim"], ["black", "Black"]]],
 ];
-// Swatch: a tiny page in the theme's own colors. data-skin gives it the same CSS variables as the real theme, so it can't drift.
-const page = (skin) => `<g data-skin="${skin}"><path class="sb" d="M0 0h40v26H0z"/><path class="si" d="M5 6h13v3H5z"/><path class="sm" d="M5 12h10v2H5z"/><path class="sa" d="M5 17h8v3H5z"/><rect class="ss" x="22.5" y="5.5" width="12" height="15" rx="2"/></g>`;
-const swatch = (id) => `<svg class="sw" viewBox="0 0 40 26" aria-hidden="true">${id ? page(id) : page("paper") + `<svg x="20" width="20" height="26" viewBox="20 0 20 26">${page("black")}</svg>`}</svg>`;
+// Swatch: a circle split between the theme's background and its border shade (Auto: Paper and Black).
+// data-skin gives it the same CSS variables as the real theme, so it can't drift.
+const half = (skin, cls, d) => `<path data-skin="${skin}" class="${cls}" d="${d}"/>`;
+const TL = "M0 0h22L0 22z", BR = "M22 0v22H0z";
+const swatch = (id) => `<svg class="sw" viewBox="0 0 22 22" aria-hidden="true">${id ? half(id, "sb", "M0 0h22v22H0z") + half(id, "sl", BR) : half("black", "sb", "M0 0h22v22H0z") + half("paper", "sb", TL)}</svg>`;
 const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -229,8 +231,8 @@ h2.big{font-size:clamp(56px,7vw,96px);letter-spacing:-.045em;margin:0}
 .menu button[aria-pressed=true]::after{transform:scale(1)}
 @media(prefers-reduced-motion:reduce){.menu,.menu.open,.menu button,.menu button::after,.theme>button{transition:none}
 }
-.sw{width:40px;height:26px;border-radius:6px;flex:none;box-shadow:0 0 0 1px color-mix(in srgb,currentColor 30%,transparent)}
-.sb{fill:var(--bg)}.si{fill:var(--ink)}.sm{fill:var(--mute)}.sa{fill:var(--accent)}.ss{fill:var(--slab);stroke:var(--slab-line)}
+.sw{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:0 0 0 1px color-mix(in srgb,currentColor 30%,transparent)}
+.sb{fill:var(--bg)}.sl{fill:var(--line)}
 h2{font-size:clamp(32px,3.4vw,44px);line-height:1.05;letter-spacing:-.025em;font-weight:700;margin:0 0 var(--s3);grid-column:1/-1}
 h3{font-size:22px;line-height:1.2;font-weight:600;margin:0 0 var(--s2)}
 .step{grid-column:span 4}.step h3{margin-bottom:var(--s1)}
