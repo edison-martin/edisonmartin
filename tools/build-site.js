@@ -118,13 +118,13 @@ const html = `<!DOCTYPE html>
 <meta name="twitter:image" content="${SITE}og.png">
 <script>try{const k=localStorage.getItem("skin");if(["paper","white","dim","black"].includes(k))document.documentElement.dataset.skin=k}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
   --bg:light-dark(#f9f6ee,#131418);--ink:light-dark(#141413,#e7e7e3);--mute:light-dark(#5c5952,#9ba0a8);
   --line:light-dark(#e3ddcf,#2a2c33);--slab:light-dark(#ffffff,#1b1d23);--slab-ink:light-dark(#1d1d1b,#e7e7e3);--slab-mute:light-dark(#77746d,#9ba0a8);--slab-line:light-dark(#e1dbcd,#2a2c33);--slab-dot:light-dark(#d9d3c6,#454951);--slab-shadow:light-dark(rgba(60,50,30,.14),rgba(0,0,0,.45));--accent:#ee5001;
   --s1:8px;--s2:16px;--s3:32px;--s4:64px;
-  --sans:"Geist",ui-sans-serif,system-ui,-apple-system,sans-serif;--mono:"Geist Mono",ui-monospace,Menlo,monospace}
+  --sans:"Inter",ui-sans-serif,system-ui,-apple-system,sans-serif;--mono:"Geist Mono",ui-monospace,Menlo,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 [data-skin=paper]{color-scheme:light !important;--bg:#f9f6ee;--ink:#141413;--mute:#5c5952;--line:#e3ddcf;--slab:#ffffff;--slab-ink:#1d1d1b;--slab-mute:#77746d;--slab-line:#e1dbcd;--slab-dot:#d9d3c6;--slab-shadow:rgba(60,50,30,.14)}
 [data-skin=white]{color-scheme:light !important;--bg:#ffffff;--ink:#111111;--mute:#5f6368;--line:#e6e6e6;--slab:#f5f5f7;--slab-ink:#1d1d1f;--slab-mute:#6e6e73;--slab-line:#d2d2d7;--slab-dot:#c7c7cc;--slab-shadow:rgba(0,0,0,.16)}
@@ -145,7 +145,7 @@ code{font:15px/1.4 var(--mono);overflow-wrap:anywhere}
 .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--s3)}
 nav{display:flex;align-items:center;gap:0;height:64px;border-bottom:1px solid var(--line)}
 nav b{font-weight:600;margin-right:auto;white-space:nowrap}
-.offer{margin:0 0 var(--s1);font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.01em;color:var(--accent)}
+.offer{margin:0 0 var(--s1);font-size:20px;line-height:1.2;font-weight:600;letter-spacing:-.015em;color:var(--accent)}
 nav a{text-decoration:none;color:var(--mute);font-size:15px}nav a:hover{color:var(--ink)}
 /* Full-height hit areas with no gaps, so the cursor doesn't flicker between links. */
 nav>a,.theme>button{display:inline-flex;align-items:center;height:64px;padding:0 12px;cursor:pointer}
@@ -153,14 +153,16 @@ nav .theme>button{height:64px}
 #tmenu{top:58px}
 .hero{padding:var(--s4) 0;align-items:center}
 .hero .text{grid-column:span 5}.hero .pic{grid-column:span 7}
-h1{font-size:clamp(56px,8.4vw,120px);line-height:.92;letter-spacing:-.02em;font-weight:700;margin:0 0 var(--s3)}h1 span{display:block}
+h1{font-size:clamp(56px,8.4vw,120px);line-height:.96;letter-spacing:-.022em;font-weight:600;margin:0 0 var(--s3)}h1 span{display:block}
 .lede{font-size:clamp(20px,2vw,24px);line-height:1.3;margin:0 0 var(--s3);max-width:22ch}
 .cmd{display:flex;align-items:center;gap:var(--s2);border:1px solid var(--ink);border-radius:12px;padding:var(--s1) var(--s1) var(--s1) var(--s2);max-width:460px}
 .cmd code{flex:1;font-size:18px}
 .cmd{position:relative}
 .ask{padding:var(--s1);gap:var(--s1)}
-#cprompt{flex:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;background:none;color:var(--ink);height:auto;min-height:48px;padding:6px var(--s1);text-align:left;font:600 17px var(--sans)}
+#cprompt{flex:1;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 14px;background:none;color:var(--ink);height:auto;min-height:48px;padding:6px var(--s1);text-align:left;font:600 17px var(--sans)}
 #cprompt:hover{background:var(--line)}
+#cprompt svg{grid-row:1/3;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;color:var(--mute);transition:color .15s ease}#cprompt:hover svg{color:var(--ink)}
+#cprompt .ck{display:none}#cprompt.done .ci{display:none}#cprompt.done .ck{display:block;color:var(--ink)}
 #cprompt .agents{font:400 13px var(--sans);color:var(--mute)}
 #more{background:none;color:var(--ink);border:1px solid var(--line);padding:0 12px;font-weight:400}
 #more:hover,#more[aria-expanded=true]{border-color:var(--ink)}
@@ -206,7 +208,7 @@ section{padding:var(--s4) 0;border-top:1px solid var(--line)}
 section.top{border-top:0;padding-top:var(--s3)}
 nav b a{text-decoration:none;color:var(--ink);font-size:17px}
 .back{grid-column:1/-1;margin:0}.back a{color:var(--mute);text-decoration:none;font-size:15px}.back a:hover{color:var(--ink)}
-h2.big{font-size:clamp(56px,7vw,96px);letter-spacing:-.045em;margin:0}
+h2.big{font-size:clamp(56px,7vw,96px);letter-spacing:-.03em;margin:0}
 .tg{grid-column:span 3}.tg dl{margin:0}.tg dt{font-weight:600;margin-top:var(--s2)}.tg dd{margin:0;color:var(--mute)}
 .intro{grid-column:span 8;font-size:clamp(20px,2vw,24px);line-height:1.35;margin:0 0 var(--s3)}
 [hidden]{display:none!important}
@@ -234,7 +236,7 @@ h2.big{font-size:clamp(56px,7vw,96px);letter-spacing:-.045em;margin:0}
 }
 .sw{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:0 0 0 1px color-mix(in srgb,currentColor 30%,transparent)}
 .sb{fill:var(--bg)}.sl{fill:var(--line)}
-h2{font-size:clamp(32px,3.4vw,44px);line-height:1.05;letter-spacing:-.025em;font-weight:700;margin:0 0 var(--s3);grid-column:1/-1}
+h2{font-size:clamp(32px,3.4vw,44px);line-height:1.05;letter-spacing:-.022em;font-weight:600;margin:0 0 var(--s3);grid-column:1/-1}
 h3{font-size:22px;line-height:1.2;font-weight:600;margin:0 0 var(--s2)}
 .step{grid-column:span 4}.step h3{margin-bottom:var(--s1)}
 .step p,.qa p{margin:0;color:var(--mute)}
@@ -250,7 +252,7 @@ h3{font-size:22px;line-height:1.2;font-weight:600;margin:0 0 var(--s2)}
 .cb{padding:0 0 var(--s3) calc(var(--s2) + .6em);max-width:calc(70ch + var(--s3))}
 .cb .fig{margin-top:0}
 .client{font-size:15px;color:var(--mute);margin:0}
-.fig{font-size:clamp(48px,6vw,80px);line-height:1;letter-spacing:-.04em;font-weight:700;margin:var(--s2) 0 var(--s1)}
+.fig{font-size:clamp(48px,6vw,80px);line-height:1;letter-spacing:-.04em;font-weight:600;margin:var(--s2) 0 var(--s1)}
 .figl{color:var(--mute);margin:0 0 var(--s2)}
 .case ul{margin:var(--s2) 0 0;padding-left:1.1em;color:var(--mute)}.case li{margin-bottom:var(--s1)}
 .proj{grid-column:1/-1;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3)}
@@ -275,7 +277,7 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
       <h1><span>${esc(C.name.split(" ")[0])}</span><span>${esc(C.name.split(" ").slice(1).join(" "))}</span></h1>
       <p class="lede">${esc(C.headline)}</p>
       <p class="offer">Want to run the live demo?</p>
-      <div class="cmd ask"><button id="cprompt" type="button"><span id="cplabel">Copy the prompt</span><span class="agents">Paste into Claude Code, Codex or Cursor</span></button><span class="logos" aria-hidden="true">${LOGO.cc}${LOGO.codex}${LOGO.cursor}</span><button id="more" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="mmenu" aria-label="More ways to start">▾</button>
+      <div class="cmd ask"><button id="cprompt" type="button"><svg class="ci" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg><span id="cplabel">Copy the prompt</span><span class="agents">Paste into Claude Code, Codex or Cursor</span></button><span class="logos" aria-hidden="true">${LOGO.cc}${LOGO.codex}${LOGO.cursor}</span><button id="more" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="mmenu" aria-label="More ways to start">▾</button>
         <div class="menu" id="mmenu" role="menu" aria-label="More ways to start"><p>Open it in</p><button type="button" role="menuitem" data-a="cc">${LOGO.cc}Claude Code</button><button type="button" role="menuitem" data-a="codex">${LOGO.codex}Codex</button><button type="button" role="menuitem" data-a="cursor">${LOGO.cursor}Cursor</button><button type="button" role="menuitem" data-a="gh">${LOGO.gh}View on GitHub</button></div></div>
       <p class="note noagent">No agent? Run <button id="cmd" type="button" title="Click to copy" aria-label="Copy ${CMD} to your clipboard"><span id="cmdtxt">${CMD}</span><svg class="ci" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg></button>, or <a href="#work">read the work</a>.</p>
     </div>
@@ -390,9 +392,9 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
   });
   const cp = document.getElementById("cprompt"), cpl = document.getElementById("cplabel");
   cp.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(PROMPT); cpl.textContent = "Copied: paste it into your agent"; }
+    try { await navigator.clipboard.writeText(PROMPT); cp.classList.add("done"); cpl.textContent = "Copied"; }
     catch { cpl.textContent = "Couldn't copy: see CASE.md on GitHub"; }
-    setTimeout(() => { cpl.textContent = "Copy the prompt"; }, 2200);
+    setTimeout(() => { cpl.textContent = "Copy the prompt"; cp.classList.remove("done"); }, 2200);
   });
 }
 </script>
