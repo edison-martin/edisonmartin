@@ -56,12 +56,12 @@
     },
     {
       "id": "idea-studio",
-      "title": "Idea Studio: a cross-model AI studio on a Mac mini",
-      "client": "Personal project",
-      "summary": "A local Qwen model scouts ideas and builds them for $0. Claude writes the spec and the test script, reviews the result, and takes over after two failed tries.",
+      "title": "Idea Studio: a cross-model build-and-review pipeline",
+      "client": "Personal project, on a Mac mini",
+      "summary": "A local Qwen agent builds. Claude writes the spec and the test script, reviews the result, and takes over after two failed tries.",
       "points": [
-        "One $0.22 Claude review caught 3 bugs the tests missed.",
-        "A Qwen build passed in 111 seconds for $0, and 26 of 26 flow tests passed.",
+        "Claude's $0.22 review found 3 bugs the test script missed.",
+        "26 of 26 flow tests passed, and one Qwen build passed in 111 seconds for $0.",
         "The sandbox blocked internet access and a planted secret, and spending is capped at $25 a day."
       ]
     }
