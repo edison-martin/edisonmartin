@@ -61,6 +61,7 @@
       "summary": "A local Qwen agent builds. Claude writes the spec and the test script, reviews the result, and takes over after two failed tries.",
       "points": [
         "Claude's $0.22 review found 3 bugs the test script missed.",
+        "Nothing builds until I approve it with a ✅ in Discord. A reply with feedback sends it back for a new version.",
         "26 of 26 flow tests passed, and one Qwen build passed in 111 seconds for $0.",
         "The sandbox blocked internet access and a planted secret, and spending is capped at $25 a day."
       ]
