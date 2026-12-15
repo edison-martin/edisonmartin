@@ -295,7 +295,7 @@ footer{padding:var(--s3) 0;color:var(--mute);font-size:15px;border-top:1px solid
   </section>
 
   <section class="grid">
-    <h2>Things I've built for myself</h2>
+    <h2>Other things I've built for myself</h2>
     <ul class="proj">${projects}</ul>
   </section>
 
