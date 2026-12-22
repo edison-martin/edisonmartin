@@ -57,7 +57,7 @@ const step = (d, run, cmd, res) => `<span class="ln call" style="--d:${d}s;--r:$
 // What Claude says between steps, and the first lines of a step's real output. Both follow Edison's own run of the prompt.
 const say = (d, text) => `<span class="ln call say" style="--d:${d}s">${esc(text)}</span>`;
 const peek = (out, n) => { const l = out.trimEnd().split("\n"); return `${l.slice(0, n).join("\n")}\n… +${l.length - n} lines (ctrl+o to expand)`; };
-const term = `<span class="cc" aria-hidden="true">${MASCOT}<span><b>Claude Code</b> v2.1.348<br>Opus 5.5 · Claude Team<br>~/your-folder</span></span>` +
+const term = `<span class="cc" aria-hidden="true">${MASCOT}<span><b>Claude Code</b> v2.1.348<br>Opus 5.6 · Claude Team<br>~/your-folder</span></span>` +
   `<span class="ln ask1" style="--d:.2s"><span class="m">❯</span><span>${esc(PROMPT)}</span></span>` +
   say(1, "I'll fetch CASE.md, read what it asks for, then follow it.") +
   step(1.5, .9, "curl -fsSL -m 30 https://raw…", peek(fs.readFileSync(path.join(ROOT, "CASE.md"), "utf8"), 1)) +
