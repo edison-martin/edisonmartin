@@ -1,0 +1,19 @@
+/* Share image (docs/og.png): a photo of the real page, so it always matches the site.
+   Open the page at 1200x630 with dark colours and reduced motion, add this file as a style sheet,
+   screenshot, save as docs/og.png, then run tools/build-site.js (it versions the image URL). */
+html{overflow:hidden}
+.wrap{max-width:none;padding:0 48px}
+nav,nav>a,nav .theme>button{height:72px}
+nav b a{font-size:24px}nav a,.theme>button{font-size:18px}
+.hero{height:558px;padding:0;gap:36px;grid-template-columns:500px minmax(0,1fr)}
+.hero .text,.hero .pic{grid-column:auto}
+h1{font-size:55px;line-height:1.08;margin-bottom:28px;max-width:none}
+.offer{font-size:27px;margin-bottom:10px}
+.what{font-size:19px;line-height:1.4;margin-bottom:20px;max-width:none}
+.cmd{max-width:none}
+#cprompt{font-size:22px}#cprompt .agents{font-size:15.5px;white-space:nowrap}
+.noagent{display:none}
+.term pre{padding:24px 26px}
+.term.agent pre{font-size:14.2px}
+/* Room for one tool call, so the text can be larger. */
+.term .ln:nth-of-type(5),.term .ln:nth-of-type(6){display:none}
