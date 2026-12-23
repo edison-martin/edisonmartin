@@ -1,5 +1,5 @@
 /* Share image (docs/og.png): a photo of the real page, so it always matches the site.
-   Open the page at 1200x630 with dark colours and reduced motion, add this file as a style sheet,
+   Open the page at 1200x630, 2x scale, with dark colours and reduced motion, add this file as a style sheet,
    screenshot, save as docs/og.png, then run tools/build-site.js (it versions the image URL). */
 html{overflow:hidden}
 .wrap{max-width:none;padding:0 48px}
