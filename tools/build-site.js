@@ -118,8 +118,8 @@ const html = `<!DOCTYPE html>
 <meta property="og:description" content="${esc(DESC)}">
 <meta property="og:url" content="${SITE}">
 <meta property="og:image" content="${OG_IMAGE}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="${esc(C.name)}: ${esc(C.headline)} Want to run the live demo? Copy a prompt for your coding agent.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(OG_TITLE)}">
