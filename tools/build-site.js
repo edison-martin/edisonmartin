@@ -113,7 +113,6 @@ const html = `<!DOCTYPE html>
 <meta name="description" content="${esc(DESC)}">
 <link rel="canonical" href="${SITE}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="${esc(C.name)}">
 <meta property="og:title" content="${esc(OG_TITLE)}">
 <meta property="og:description" content="${esc(DESC)}">
 <meta property="og:url" content="${SITE}">
